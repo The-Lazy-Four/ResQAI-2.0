@@ -10,11 +10,13 @@ import axios from 'axios';
 // ==================== INITIALIZATION ====================
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const API_KEY = process.env.OPENROUTER_PRIMARY_API_KEY || process.env.OPENROUTER_API_KEY;
+const OPENROUTER_API_KEY = API_KEY;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const AI_TIMEOUT = parseInt(process.env.AI_TIMEOUT || '30000');
 
 console.log('\n📋 [AI ROUTER] Environment Variables Check:');
+console.log(`   AI Key Loaded: ${!!API_KEY}`);
 console.log(`   GROQ_API_KEY: ${GROQ_API_KEY ? GROQ_API_KEY.slice(0, 20) + '...' : 'NOT SET'}`);
 console.log(`   GROQ_MODEL: ${process.env.GROQ_MODEL || 'NOT SET (will use default)'}\n`);
 
@@ -37,7 +39,7 @@ if (GROQ_API_KEY && GROQ_API_KEY.trim() && GROQ_API_KEY !== 'your-key') {
 }
 
 // OpenRouter uses HTTP
-const hasOpenRouter = OPENROUTER_API_KEY && OPENROUTER_API_KEY.trim() && OPENROUTER_API_KEY !== 'your-key';
+const hasOpenRouter = API_KEY && API_KEY.trim() && API_KEY !== 'your-key';
 if (hasOpenRouter) {
     console.log('✅ [AI ROUTER] OpenRouter configured as SECONDARY provider');
 } else {
@@ -83,7 +85,8 @@ async function callOpenRouter(prompt, language = 'en') {
     console.log('🟢 [AI] Attempting OpenRouter (Secondary)...');
 
     if (!hasOpenRouter) {
-        throw new Error('OpenRouter API key not configured');
+        console.warn('⚠️  [AI] OpenRouter key missing - returning fallback response');
+        return getFallbackResponse(language);
     }
 
     try {
@@ -98,7 +101,7 @@ async function callOpenRouter(prompt, language = 'en') {
                 },
                 {
                     headers: {
-                        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+                        Authorization: `Bearer ${API_KEY}`,
                         'HTTP-Referer': 'http://localhost:3000',
                         'X-Title': 'ResQAI Emergency Response'
                     },
@@ -163,10 +166,54 @@ async function callGroq(prompt, language = 'en') {
     }
 }
 
+// ==================== PROVIDER: FREE AI (POLLINATIONS) ====================
+
+async function callFreeAI(prompt, language = 'en') {
+    console.log('🟣 [AI] Attempting Free AI (Pollinations.ai)...');
+
+    try {
+        const response = await Promise.race([
+            axios.post('https://text.pollinations.ai/', {
+                messages: [
+                    { role: 'system', content: 'You are an intelligent ResQAI crisis response agent.' },
+                    { role: 'user', content: prompt }
+                ],
+                model: 'openai'
+            }, {
+                headers: { 'Content-Type': 'application/json' },
+                timeout: AI_TIMEOUT
+            }),
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('FreeAI timeout')), AI_TIMEOUT)
+            )
+        ]);
+
+        const content = response.data;
+        if (!content || typeof content !== 'string') {
+            throw new Error('Empty or invalid response from Free AI');
+        }
+
+        console.log('✅ [AI] Free AI succeeded');
+        return content.trim();
+    } catch (error) {
+        console.error('❌ [AI] Free AI failed:', error.message);
+        throw error;
+    }
+}
+
 // ==================== SMART FALLBACK ====================
 
-function getFallbackResponse(language = 'en') {
+function getFallbackResponse(language = 'en', isVoiceOverride = false) {
     console.log('🔴 [AI] All providers failed - Using fallback');
+
+    if (isVoiceOverride) {
+        const voiceFallbacks = {
+            en: "I am having trouble connecting to my central systems, but please do not panic. Make sure you are safe, move away from any immediate danger, and dial 112 immediately for local authorities.",
+            hi: "मैं अपने मुख्य सर्वर से कनेक्ट नहीं कर पा रहा हूँ। कृपया घबराएं नहीं। सुरक्षित स्थान पर चले जाएं और सहायता के लिए तुरंत 112 डायल करें।",
+            bn: "আমি আমার প্রধান সিস্টেমের সাথে সংযোগ করতে পারছি না। অনুগ্রহ করে আতঙ্কিত হবেন না। নিরাপদ স্থানে যান এবং সাহায্যের জন্য অবিলম্বে 112 ডায়াল করুন।"
+        };
+        return voiceFallbacks[language] || voiceFallbacks.en;
+    }
 
     const fallbacks = {
         en: `🚨 EMERGENCY RESPONSE (AI System Offline)
@@ -244,13 +291,14 @@ Please contact emergency services directly for professional guidance.`,
 // Track AI usage for reporting
 let lastAIUsageReport = null;
 
-export async function generateAIResponse(prompt, language = 'en') {
+export async function generateAIResponse(prompt, language = 'en', isVoiceOverride = false) {
     const startTime = Date.now();
 
     console.log('\n════════════════════════════════════════════════════════════');
     console.log('🧠 [AI ROUTER] 🤖 LIVE AI REQUEST INITIATED 🤖');
     console.log('════════════════════════════════════════════════════════════');
     console.log(`   Language: ${language}`);
+    console.log(`   Voice Mode: ${isVoiceOverride}`);
     console.log(`   Prompt: "${prompt.substring(0, 80)}..."`);
     console.log('   Provider Chain: Gemini → OpenRouter → Groq → Fallback');
 
@@ -357,7 +405,36 @@ export async function generateAIResponse(prompt, language = 'en') {
         errors.push(`Groq: ${error.message}`);
     }
 
-    // All providers failed - use fallback
+    // Try Free AI (Pollinations) if others failed
+    try {
+        console.log('\n🤖 [PROVIDER] Attempting FREE AI (Quartenary Provider)...');
+        const startFreeAI = Date.now();
+        const response = await callFreeAI(prompt, language);
+        const freeAITime = Date.now() - startFreeAI;
+
+        console.log(`✅ [PROVIDER] FREE AI SUCCESS - ${freeAITime}ms`);
+        console.log('🤖 Provider Used: FREE AI');
+        console.log('⚠️ Fallback Used: NO (Using live free AI)');
+        console.log(`⏱️ Response Time: ${freeAITime}ms`);
+        console.log('✨ Response Type: AI-GENERATED');
+
+        usedProvider = 'FreeAI';
+        isFallback = false;
+
+        // Store usage report
+        lastAIUsageReport = {
+            provider: 'FreeAI',
+            fallback: false,
+            responseTime: freeAITime,
+            type: 'AI-GENERATED'
+        };
+
+        return response;
+    } catch (error) {
+        errors.push(`FreeAI: ${error.message}`);
+    }
+
+    // All providers failed - use absolute fallback
     const totalTime = Date.now() - startTime;
     console.error('\n🔴 [AI ROUTER] ALL PROVIDERS FAILED - FALLBACK ENGAGED');
     console.error('   Errors encountered:');
@@ -381,12 +458,98 @@ export async function generateAIResponse(prompt, language = 'en') {
         type: 'STATIC TEMPLATE'
     };
 
-    return getFallbackResponse(language);
+    return getFallbackResponse(language, isVoiceOverride);
 }
 
 // Export usage report for testing
 export function getLastAIUsageReport() {
     return lastAIUsageReport;
+}
+
+// ==================== IMAGE ANALYSIS (VISION) ====================
+
+export async function generateImageAnalysis(imageBase64, mimeType, prompt) {
+    console.log('\n════════════════════════════════════════════════════════════');
+    console.log('🖼️ [AI ROUTER] IMAGE ANALYSIS REQUEST');
+    console.log('════════════════════════════════════════════════════════════');
+    console.log(`   Mime Type: ${mimeType}`);
+    console.log(`   Image Size: ${Math.round(imageBase64.length / 1024)}KB (base64)`);
+    console.log(`   Prompt: "${prompt.substring(0, 80)}..."`);
+
+    // Try Gemini Vision (Primary)
+    if (geminiClient) {
+        try {
+            console.log('\n🔵 [VISION] Attempting Gemini Vision...');
+            const model = geminiClient.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.0-flash' });
+
+            const result = await Promise.race([
+                model.generateContent([
+                    prompt,
+                    { inlineData: { data: imageBase64, mimeType: mimeType } }
+                ]),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Gemini Vision timeout')), 60000)
+                )
+            ]);
+
+            const response = await result.response.text();
+            if (response && response.trim().length > 0) {
+                console.log('✅ [VISION] Gemini Vision succeeded');
+                return response.trim();
+            }
+            throw new Error('Empty response from Gemini Vision');
+        } catch (error) {
+            console.error('❌ [VISION] Gemini Vision failed:', error.message);
+        }
+    }
+
+    // Try OpenRouter Vision (Secondary)
+    if (hasOpenRouter) {
+        try {
+            console.log('\n🟢 [VISION] Attempting OpenRouter Vision...');
+            const response = await Promise.race([
+                axios.post(
+                    'https://openrouter.ai/api/v1/chat/completions',
+                    {
+                        model: 'google/gemini-2.0-flash-001',
+                        messages: [{
+                            role: 'user',
+                            content: [
+                                { type: 'text', text: prompt },
+                                { type: 'image_url', image_url: { url: `data:${mimeType};base64,${imageBase64}` } }
+                            ]
+                        }],
+                        temperature: 0.3,
+                        max_tokens: 4000
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+                            'HTTP-Referer': 'http://localhost:3000',
+                            'X-Title': 'ResQAI Layout Analysis'
+                        },
+                        timeout: 60000
+                    }
+                ),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('OpenRouter Vision timeout')), 60000)
+                )
+            ]);
+
+            const content = response.data?.choices?.[0]?.message?.content;
+            if (content && content.trim().length > 0) {
+                console.log('✅ [VISION] OpenRouter Vision succeeded');
+                return content.trim();
+            }
+            throw new Error('Empty response from OpenRouter Vision');
+        } catch (error) {
+            console.error('❌ [VISION] OpenRouter Vision failed:', error.message);
+        }
+    }
+
+    // All vision providers failed
+    console.error('🔴 [VISION] All vision providers failed');
+    throw new Error('No vision-capable AI provider available. Configure GEMINI_API_KEY or OPENROUTER_API_KEY.');
 }
 
 // Export Groq test function

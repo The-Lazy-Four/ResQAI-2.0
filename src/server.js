@@ -1,12 +1,20 @@
 // ============================================
-// ResQAI - Express Server
+// ResQAI - Express Server + Socket.IO
 // ============================================
 
 import express from 'express';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+// Import database initialization
+import { initMySQL } from './db/mysql.js';
+import { initDatabase } from './db/db.js';
+import ensureGoogleAuthSchema from './db/init.js';
 
 // Import API routes
 import emergencyRoutes from './api/routes/emergency.js';
@@ -15,9 +23,16 @@ import chatRoutes from './api/routes/chat.js';
 import voiceRoutes from './api/routes/voice.js';
 import nearbyRoutes from './api/routes/nearby.js';
 import aiRoutes from './api/routes/ai.js';
+import portalRoutes from './api/routes/portal.js';
+import authRoutes from './api/routes/auth.js';
+import googleAuthRouter from './api/routes/google-auth.js';
+import customSystemRoutes from './api/routes/custom-system.js';
+import echoPlusRoutes from './api/routes/echo-plus.js';
+import weaponDetectRoutes from './api/routes/weapon-detect.js';
 
 // Import validation utilities
 import { validateEnvironment, getAIStatus } from './utils/validateEnv.js';
+import { initSocketHandlers } from './socket/socketHandler.js';
 
 // Get __dirname equivalent in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -48,15 +63,42 @@ if (envConfig.parsed) {
 validateEnvironment();
 
 const app = express();
+app.set('trust proxy', true);
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
+
+// ==================== SOCKET.IO ====================
+const io = new SocketIOServer(httpServer, {
+    cors: { origin: '*', methods: ['GET', 'POST'] }
+});
+initSocketHandlers(io);
+
+// Make io accessible to API routes via app.locals
+app.locals.io = io;
+
+// ==================== DATABASE INITIALIZATION ====================
+
+console.log('\n🗄️  [DATABASE] Initializing database connections...');
+// Initialize SQLite
+await initDatabase().catch(err => console.warn('SQLite init error:', err.message));
+
+// Initialize MySQL (with SQLite fallback)
+await initMySQL().catch(err => {
+    console.warn('⚠️  MySQL initialization failed, SQLite will be used:', err.message);
+});
+
+await ensureGoogleAuthSchema().catch(err => {
+    console.warn('Auth schema init error:', err.message);
+});
 
 // ==================== ENVIRONMENT VALIDATION ====================
 
 // Log environment status (first 10 chars of keys for security)
 console.log(`\n📋 [ENVIRONMENT] Node Env: ${NODE_ENV}`);
 console.log(`📋 [ENVIRONMENT] GEMINI_API_KEY: ${process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.slice(0, 10) + '...' : 'NOT SET'}`);
-console.log(`📋 [ENVIRONMENT] OPENROUTER_API_KEY: ${process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.slice(0, 10) + '...' : 'NOT SET'}`);
+console.log(`📋 [ENVIRONMENT] OPENROUTER_PRIMARY_API_KEY: ${(process.env.OPENROUTER_PRIMARY_API_KEY || process.env.OPENROUTER_API_KEY) ? (process.env.OPENROUTER_PRIMARY_API_KEY || process.env.OPENROUTER_API_KEY).slice(0, 10) + '...' : 'NOT SET'}`);
+console.log(`📋 [ENVIRONMENT] OPENROUTER_SECONDARY_API_KEY: ${process.env.OPENROUTER_SECONDARY_API_KEY ? process.env.OPENROUTER_SECONDARY_API_KEY.slice(0, 10) + '...' : 'NOT SET'}`);
 console.log(`📋 [ENVIRONMENT] GROQ_API_KEY: ${process.env.GROQ_API_KEY ? process.env.GROQ_API_KEY.slice(0, 10) + '...' : 'NOT SET'}`);
 console.log(`📋 [ENVIRONMENT] PORT: ${PORT}\n`);
 
@@ -95,28 +137,53 @@ app.get('/api/health', (req, res) => {
         port: PORT,
         ai: {
             gemini: aiStatus.gemini ? '✅ Available' : '❌ Not configured',
+            openrouterPrimary: aiStatus.openRouterPrimary ? '✅ Available' : '❌ Not configured',
+            openrouterSecondary: aiStatus.openRouterSecondary ? '✅ Available' : '❌ Not configured',
             openrouter: aiStatus.openRouter ? '✅ Available' : '❌ Not configured',
             groq: aiStatus.groq ? '✅ Available' : '❌ Not configured',
-            primaryProvider: aiStatus.gemini ? 'Gemini' : aiStatus.openRouter ? 'OpenRouter' : aiStatus.groq ? 'Groq' : 'None'
+            primaryProvider: aiStatus.gemini ? 'Gemini' : aiStatus.openRouter ? 'OpenRouter' : aiStatus.groq ? 'Groq' : 'None',
+            providerPriority: aiStatus.providerPriority
         },
         cors: NODE_ENV === 'production' ? 'Allow All (Production)' : 'Localhost Only (Development)'
     });
 });
 
 // Mount API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/google-auth', googleAuthRouter);
 app.use('/api/emergencies', emergencyRoutes);
 app.use('/api/classification', classificationRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/voice', voiceRoutes);
 app.use('/api/nearby', nearbyRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/portal', portalRoutes);
+app.use('/api/custom-system', customSystemRoutes);
+app.use('/api/echo-plus', echoPlusRoutes);
+app.use('/api/weapon', weaponDetectRoutes);
 
 // ==================== SERVE FRONTEND ====================
 
-// Serve index.html for any route not matched by API
+// Serve the dashboard for /dashboard route
+app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, '../public/modules/rescue-builder/pages/custom-builder-dashboard.html'));
+});
+
+// PUBLIC SYSTEM ACCESS via /s/:code (QR code, direct link, etc.)
+app.get('/s/:code', (req, res) => {
+    res.sendFile(path.join(__dirname, '../public/pages/system.html'));
+});
+
+// Serve the cinematic landing page as the default entry point
+app.get('/pages/:page', (req, res) => {
+    const pagePath = path.join(__dirname, '../public/pages', req.params.page);
+    if (fs.existsSync(pagePath)) res.sendFile(pagePath);
+    else res.sendFile(path.join(__dirname, '../public/pages/landing.html'));
+});
+
 app.get('*', (req, res) => {
     if (!req.path.startsWith('/api')) {
-        res.sendFile(path.join(__dirname, '../public/pages/index.html'));
+        res.sendFile(path.join(__dirname, '../public/pages/landing.html'));
     }
 });
 
@@ -133,7 +200,7 @@ app.use((err, req, res, next) => {
 
 // ==================== START SERVER ====================
 
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
     console.log(`
 ╔═════════════════════════════════════════╗
 ║         🚨 ResQAI Backend Running 🚨    ║
@@ -160,3 +227,4 @@ app.listen(PORT, () => {
 });
 
 export default app;
+export { io };

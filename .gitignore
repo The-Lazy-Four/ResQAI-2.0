@@ -38,3 +38,11 @@ tmp/
 *.swp
 *.swo
 *~
+
+# Large Media Data Output
+public/frames/
+
+
+
+
+GOOGLE_SETUP.Media
