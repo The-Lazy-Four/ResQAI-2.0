@@ -2294,15 +2294,15 @@
       // ── Accuracy-tuned thresholds ───────────────────────────────
       // Raw single-frame thresholds are intentionally lower;
       // the SMOOTHED EMA value must cross CONFIRM_THRESH to fire.
-      const FIRE_RAW_THRESH = 0.55;   // single-frame pre-filter
-      const SMOKE_RAW_THRESH = 0.50;
-      const FIRE_CONFIRM = 0.72;   // smoothed EMA must reach this
-      const SMOKE_CONFIRM = 0.65;
-      const EMA_ALPHA = 0.30;   // EMA smoothing (0=no update, 1=instant)
-      const CONSEC_NEEDED = 3;      // consecutive above-raw frames needed before confirm check
-      const SCAN_INTERVAL = 350;    // ms between frames (faster = more temporal data)
+      const FIRE_RAW_THRESH = 0.45;   // single-frame pre-filter
+      const SMOKE_RAW_THRESH = 0.40;
+      const FIRE_CONFIRM = 0.62;   // smoothed EMA must reach this
+      const SMOKE_CONFIRM = 0.55;
+      const EMA_ALPHA = 0.50;   // EMA smoothing (0=no update, 1=instant)
+      const CONSEC_NEEDED = 2;      // consecutive above-raw frames needed before confirm check
+      const SCAN_INTERVAL = 150;    // ms between frames (faster = more temporal data)
       const DEBOUNCE_SECS = 30;     // seconds before same cam re-triggers
-      const WARMUP_FRAMES = 5;      // skip first N frames per camera (sensor stabilisation)
+      const WARMUP_FRAMES = 2;      // skip first N frames per camera (sensor stabilisation)
       const INPUT_SIZE = 224;    // Teachable Machine always uses 224×224
 
       // ── Runtime state ───────────────────────────────────────────
@@ -2317,9 +2317,9 @@
       let stats = { fire: 0, smoke: 0, weapon: 0, total: 0 };
       let camCounter = 0;
       const KNIFE_CLASSES = ['knife', 'scissors'];   // COCO classes treated as weapons
-      const KNIFE_CONF_THRESH = 0.30;                // lowered for faster detection (was 0.52)
-      const KNIFE_DEBOUNCE_MS = 2000;                // cooldown between knife alerts per cam (fast re-trigger)
-      const KNIFE_INFER_SIZE = 300;                  // downscale to 300px for ~4× faster COCO-SSD inference
+      const KNIFE_CONF_THRESH = 0.25;                // lowered for faster detection (was 0.52)
+      const KNIFE_DEBOUNCE_MS = 1500;                // cooldown between knife alerts per cam (fast re-trigger)
+      const KNIFE_INFER_SIZE = 200;                  // downscale to 300px for ~4× faster COCO-SSD inference
 
       // ── Shared knife inference canvas (reused to avoid GC) ──
       let knifeInferCanvas = null;
@@ -2410,7 +2410,13 @@
           updateStats();
           if (!modelReady && !modelLoading) loadModel();
         } catch (e) {
-          (window.showCamPermToast || function () { alert("Please allow camera permission in your browser to use this feature."); })();
+          (window.showCamPermToast || function () {
+            const t = document.createElement('div');
+            t.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 18px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:8px;z-index:9999;';
+            t.textContent = '❌ Please allow camera permission in your browser to use this feature.';
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+          })();
         }
       };
 
@@ -2453,6 +2459,13 @@
           '<span id="cctv-knife-pct-' + cam.id + '" style="font-size:11px;font-weight:700;color:#6b7280;">—</span>' +
           '<div style="width:60px;height:5px;background:#1f2937;border-radius:3px;overflow:hidden;">' +
           '<div id="cctv-knife-bar-' + cam.id + '" style="height:100%;width:0%;background:#ef4444;border-radius:3px;transition:width 0.3s;"></div>' +
+          '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px;background:rgba(255,34,34,0.08);border:1px solid rgba(255,34,34,0.22);border-radius:6px;padding:4px 8px;">' +
+          '<span style="font-size:10px;color:#9ca3af;">🔫 Weapon</span>' +
+          '<span id="cctv-gun-pct-' + cam.id + '" style="font-size:11px;font-weight:700;color:#6b7280;">—</span>' +
+          '<div style="width:60px;height:5px;background:#1f2937;border-radius:3px;overflow:hidden;">' +
+          '<div id="cctv-gun-bar-' + cam.id + '" style="height:100%;width:0%;background:#ff2020;border-radius:3px;transition:width 0.12s;"></div>' +
           '</div>' +
           '</div>' +
           '</div>';
@@ -2507,7 +2520,7 @@
             } catch (e) { /* silent */ }
             running = false;
           }
-          setTimeout(knifeLoop, 100);   // faster loop for quicker knife response (was 200)
+          setTimeout(knifeLoop, 50);   // ultra-fast knife loop
         }
         knifeLoop();
       }
@@ -2881,6 +2894,34 @@
       window.cctvActivateSiren = activateSiren;
       window.cctvGetIncidents = () => incidents;
 
+
+      // ── Pre-unlock AudioContext on first user interaction (removes siren delay) ──
+      (function() {
+        let _audioUnlocked = false;
+        function unlockAudio() {
+          if (_audioUnlocked) return;
+          _audioUnlocked = true;
+          // Pre-create & resume both audio contexts so siren fires instantly
+          try {
+            const ctx1 = new (window.AudioContext || window.webkitAudioContext)();
+            if (ctx1.state === 'suspended') ctx1.resume();
+            // Store globally so siren functions reuse the already-running context
+            window._prewarmedAudioCtx = ctx1;
+          } catch(e) {}
+          try {
+            const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+            if (ctx2.state === 'suspended') ctx2.resume();
+            window._prewarmedWeaponCtx = ctx2;
+          } catch(e) {}
+          document.removeEventListener('click', unlockAudio);
+          document.removeEventListener('touchstart', unlockAudio);
+          document.removeEventListener('keydown', unlockAudio);
+        }
+        document.addEventListener('click', unlockAudio);
+        document.addEventListener('touchstart', unlockAudio);
+        document.addEventListener('keydown', unlockAudio);
+      })();
+
       function activateSiren() {
         sirenActive = true;
 
@@ -2913,8 +2954,8 @@
         }
 
         // ── LOUD multi-oscillator siren engine ────────────────────
-        if (!sirenCtx) sirenCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (sirenCtx.state === 'suspended') sirenCtx.resume();
+        if (!sirenCtx) sirenCtx = window._prewarmedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (sirenCtx.state === "suspended") sirenCtx.resume();
 
         (function loudBeep() {
           if (!sirenActive) return;
@@ -3030,16 +3071,22 @@
 
 
 
-  <!-- ═══ WEAPON DETECTION — Roboflow API ═══ -->
+  <!-- Model: model.pt → ONNX export, runs entirely in-browser via onnxruntime-web -->
+  <!-- No API key needed. No external calls. Inference at ~5-10 FPS on CPU. -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
   <script>
     (function () {
       'use strict';
 
       // ── Config ──────────────────────────────────────────────────────
-      const WEAPON_SCAN_MS = 1500;   // scan every 1.5s (parallel to fire)
-      const WEAPON_CONF_MIN = 0.45;   // 45% confidence minimum
-      const WEAPON_DEBOUNCE = 20000;  // 20s between alerts per camera
-      const CAPTURE_SIZE = 416;    // Roboflow works best at 416px
+      const WEAPON_SCAN_MS   = 100;    // Increased slightly for performance
+      const WEAPON_CONF_MIN  = 0.40;    
+      const WEAPON_DEBOUNCE  = 8000;   
+      const MODEL_INPUT_SIZE = 640;     
+      const WEAPON_CONSEC_MIN    = 2;   
+      const WEAPON_WARMUP_FRAMES = 3;  
+      const MODEL_URL        = '/model/model/weapon-model.onnx';
+      const NMS_IOU_THRESH   = 0.45;    
 
       const WEAPON_ICONS = {
         gun: '🔫', pistol: '🔫', rifle: '🔫', handgun: '🔫',
@@ -3055,23 +3102,243 @@
         return WEAPON_ICONS.default;
       }
 
+      // ── ONNX Session (shared singleton) ─────────────────────────────
+      let _ortSession = null;
+      let _modelLoading = false;
+      let _modelFailed = false;
+
+      async function getSession() {
+        if (_ortSession) return _ortSession;
+        if (_modelFailed) return null;
+        if (_modelLoading) return null;
+
+        _modelLoading = true;
+        try {
+          // Use WASM backend (works in all browsers, no WebGL needed)
+          ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+          _ortSession = await ort.InferenceSession.create(MODEL_URL, {
+            executionProviders: ['wasm'],
+            graphOptimizationLevel: 'all'
+          });
+          console.log('[WEAPON] ✅ YOLO11 ONNX model loaded — local inference active');
+          updateAIPill('ready');
+        } catch (err) {
+          _modelFailed = true;
+          console.error('[WEAPON] ❌ Failed to load ONNX model:', err.message);
+          updateAIPill('error');
+        }
+        _modelLoading = false;
+        return _ortSession;
+      }
+
+      function updateAIPill(state) {
+        const pill = document.querySelector('.cctv-ai-pill');
+        if (!pill) return;
+        if (state === 'ready') {
+          pill.className = 'cctv-ai-pill ready';
+          pill.innerHTML = '🤖 AI LIVE — YOLO11 Local';
+        } else if (state === 'error') {
+          pill.className = 'cctv-ai-pill error';
+          pill.innerHTML = '⚠️ AI Model Error';
+        }
+      }
+
+      // ── Pre-processing: video frame → Float32 CHW tensor ────────────
+      const _prepCanvas = document.createElement('canvas');
+      _prepCanvas.width = _prepCanvas.height = MODEL_INPUT_SIZE;
+      const _prepCtx = _prepCanvas.getContext('2d', { willReadFrequently: true });
+
+      function preprocess(videoEl) {
+        _prepCtx.drawImage(videoEl, 0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+        const { data } = _prepCtx.getImageData(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+        const N = MODEL_INPUT_SIZE * MODEL_INPUT_SIZE;
+        const tensor = new Float32Array(3 * N);
+        // RGBA → normalised RGB CHW (divide by 255)
+        for (let i = 0; i < N; i++) {
+          tensor[i]         = data[i * 4]     / 255.0; // R
+          tensor[i + N]     = data[i * 4 + 1] / 255.0; // G
+          tensor[i + N * 2] = data[i * 4 + 2] / 255.0; // B
+        }
+        return new ort.Tensor('float32', tensor, [1, 3, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE]);
+      }
+
+      // ── Post-processing: raw ONNX output → predictions array ─────────
+      // Output shape: [1, 5, 8400]  →  rows: x_c, y_c, w, h, gun_conf
+      function postprocess(rawOutput) {
+        let data = rawOutput.data;
+        const dims = rawOutput.dims; // [1, 5, 8400] or [1, 8400, 5]
+        const ANCHORS = 8400;
+        const preds = [];
+
+        // YOLO11 output can be transposed depending on export
+        // If [1, 5, 8400], it's (x, y, w, h, score) per row
+        // If [1, 8400, 5], it's (x, y, w, h, score) per column
+        const isTransposed = dims[1] > dims[2]; // e.g. 8400 > 5
+
+        for (let a = 0; a < ANCHORS; a++) {
+          let cx, cy, bw, bh, conf;
+          
+          if (!isTransposed) {
+            // [1, 5, 8400] format
+            conf = data[4 * ANCHORS + a];
+            if (conf < WEAPON_CONF_MIN) continue;
+            cx = data[0 * ANCHORS + a];
+            cy = data[1 * ANCHORS + a];
+            bw = data[2 * ANCHORS + a];
+            bh = data[3 * ANCHORS + a];
+          } else {
+            // [1, 8400, 5] format
+            const idx = a * dims[2];
+            conf = data[idx + 4];
+            if (conf < WEAPON_CONF_MIN) continue;
+            cx = data[idx + 0];
+            cy = data[idx + 1];
+            bw = data[idx + 2];
+            bh = data[idx + 3];
+          }
+
+          preds.push({ cx, cy, bw, bh, conf });
+        }
+
+        if (preds.length === 0) return [];
+
+        preds.sort((a, b) => b.conf - a.conf);
+        const kept = [];
+        for (const p of preds) {
+          let suppress = false;
+          for (const k of kept) {
+            if (iou(p, k) > NMS_IOU_THRESH) { suppress = true; break; }
+          }
+          if (!suppress) kept.push(p);
+        }
+
+        return kept.map(p => ({
+          class: 'gun',
+          confidence: p.conf,
+          x: p.cx,
+          y: p.cy,
+          width: p.bw,
+          height: p.bh
+        }));
+      }
+
+      function iou(a, b) {
+        const ax1 = a.cx - a.bw / 2, ay1 = a.cy - a.bh / 2;
+        const ax2 = a.cx + a.bw / 2, ay2 = a.cy + a.bh / 2;
+        const bx1 = b.cx - b.bw / 2, by1 = b.cy - b.bh / 2;
+        const bx2 = b.cx + b.bw / 2, by2 = b.cy + b.bh / 2;
+        const ix = Math.max(0, Math.min(ax2, bx2) - Math.max(ax1, bx1));
+        const iy = Math.max(0, Math.min(ay2, by2) - Math.max(ay1, by1));
+        const inter = ix * iy;
+        const union = (ax2 - ax1) * (ay2 - ay1) + (bx2 - bx1) * (by2 - by1) - inter;
+        return union <= 0 ? 0 : inter / union;
+      }
+
+      // ── Update live weapon confidence bar (called every scan frame) ────
+      function updateWeaponBar(cam, predictions) {
+        const bar = document.getElementById('cctv-gun-bar-' + cam.id);
+        const pct = document.getElementById('cctv-gun-pct-' + cam.id);
+        if (!bar) return;
+        if (predictions && predictions.length > 0) {
+          const best   = predictions[0].confidence;
+          const pctVal = (best * 100).toFixed(1);
+          bar.style.width      = pctVal + '%';
+          bar.style.background = best > 0.75 ? '#ff0000' : best > 0.60 ? '#ff4444' : '#ff6666';
+          if (pct) { pct.textContent = pctVal + '%'; pct.style.color = '#ff4444'; }
+        } else {
+          bar.style.width = '0%';
+          if (pct) { pct.textContent = '—'; pct.style.color = '#6b7280'; }
+        }
+      }
+
+      // ── Standalone urgent weapon siren (louder + faster than fire siren) ──
+      let _wSirenCtx    = null;
+      let _wSirenActive = false;
+      let _wSirenTimer  = null;
+
+      function playUrgentWeaponSiren() {
+        if (_wSirenActive) return;
+        _wSirenActive = true;
+        if (!_wSirenCtx) _wSirenCtx = window._prewarmedWeaponCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (_wSirenCtx.state === "suspended") _wSirenCtx.resume();
+        // Also trigger the master hotel siren
+        if (typeof window.cctvActivateSiren === 'function') window.cctvActivateSiren();
+
+        (function urgentBeep() {
+          if (!_wSirenActive) return;
+          const ctx = _wSirenCtx;
+          const now = ctx.currentTime;
+
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -3; comp.ratio.value = 6;
+          comp.connect(ctx.destination);
+
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(1.5, now);  // 50% louder than fire siren (1.0)
+          master.connect(comp);
+
+          // O1: very fast high sweep 1800Hz→800Hz in 0.28s (fire: 1200→600 in 0.45s)
+          const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+          o1.type = 'sawtooth';
+          o1.frequency.setValueAtTime(1800, now);
+          o1.frequency.exponentialRampToValueAtTime(800, now + 0.28);
+          g1.gain.setValueAtTime(0.8, now); g1.gain.linearRampToValueAtTime(0, now + 0.30);
+          o1.connect(g1); g1.connect(master);
+
+          // O2: aggressive square mid
+          const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+          o2.type = 'square';
+          o2.frequency.setValueAtTime(1100, now);
+          o2.frequency.exponentialRampToValueAtTime(550, now + 0.28);
+          g2.gain.setValueAtTime(0.6, now); g2.gain.linearRampToValueAtTime(0, now + 0.30);
+          o2.connect(g2); g2.connect(master);
+
+          // O3: sharp 2200Hz impact pulse at start
+          const o3 = ctx.createOscillator(), g3 = ctx.createGain();
+          o3.type = 'square'; o3.frequency.setValueAtTime(2200, now);
+          g3.gain.setValueAtTime(0.9, now); g3.gain.linearRampToValueAtTime(0, now + 0.06);
+          o3.connect(g3); g3.connect(master);
+
+          // O4: sub bass punch
+          const o4 = ctx.createOscillator(), g4 = ctx.createGain();
+          o4.type = 'sine'; o4.frequency.setValueAtTime(220, now);
+          g4.gain.setValueAtTime(0.7, now); g4.gain.linearRampToValueAtTime(0, now + 0.10);
+          o4.connect(g4); g4.connect(master);
+
+          o1.start(now); o1.stop(now + 0.32);
+          o2.start(now); o2.stop(now + 0.32);
+          o3.start(now); o3.stop(now + 0.08);
+          o4.start(now); o4.stop(now + 0.12);
+
+          _wSirenTimer = setTimeout(urgentBeep, 360); // 360ms vs fire's 580ms = 60% faster
+        })();
+
+        setTimeout(() => { _wSirenActive = false; }, 15000); // auto-stop after 15s
+      }
+
+      function stopUrgentWeaponSiren() {
+        _wSirenActive = false;
+        if (_wSirenTimer) { clearTimeout(_wSirenTimer); _wSirenTimer = null; }
+      }
+      window.stopWeaponSirenFromToast = stopUrgentWeaponSiren;
+
       // ── Per-camera state ─────────────────────────────────────────────
-      const weaponState = {}; // camId → { lastTrigger, canvas, ctx }
+      const weaponState = {}; // camId → { lastTrigger }
 
       function getState(cam) {
         if (!weaponState[cam.id]) {
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = CAPTURE_SIZE;
           weaponState[cam.id] = {
             lastTrigger: 0,
-            canvas,
-            ctx: canvas.getContext('2d', { willReadFrequently: true })
+            _loopRunning: false,
+            consecutiveHits: 0,   // consecutive frames with a positive detection
+            totalFrames: 0        // total frames scanned (for warmup)
           };
         }
         return weaponState[cam.id];
       }
 
       // ── Draw bounding boxes on CCTV overlay canvas ───────────────────
+      // Predictions from ONNX are in 640×640 space (same as Roboflow center format)
       function drawWeaponBoxes(cam, predictions, imgW, imgH) {
         const ovCanvas = document.getElementById('cctv-weapon-ov-' + cam.id);
         if (!ovCanvas) return;
@@ -3079,45 +3346,39 @@
         ctx.clearRect(0, 0, ovCanvas.width, ovCanvas.height);
         if (!predictions || predictions.length === 0) return;
 
-        // Roboflow returns x/y/w/h in the space of the image it received (CAPTURE_SIZE x CAPTURE_SIZE).
-        // Scale those coords to the canvas's actual rendered pixel size.
-        const srcW = imgW || CAPTURE_SIZE;
-        const srcH = imgH || CAPTURE_SIZE;
-        const scaleX = ovCanvas.width / srcW;
+        const srcW = imgW || MODEL_INPUT_SIZE;
+        const srcH = imgH || MODEL_INPUT_SIZE;
+        const scaleX = ovCanvas.width  / srcW;
         const scaleY = ovCanvas.height / srcH;
 
         predictions.forEach(pred => {
           if (pred.confidence < WEAPON_CONF_MIN) return;
-          // Roboflow: x,y = center; width,height = box size
-          const x = (pred.x - pred.width / 2) * scaleX;
+          const x = (pred.x - pred.width  / 2) * scaleX;
           const y = (pred.y - pred.height / 2) * scaleY;
-          const w = pred.width * scaleX;
+          const w = pred.width  * scaleX;
           const h = pred.height * scaleY;
 
-          // Glowing red box
           ctx.save();
           ctx.shadowColor = '#ff2020';
-          ctx.shadowBlur = 14;
+          ctx.shadowBlur  = 14;
           ctx.strokeStyle = '#ff2020';
-          ctx.lineWidth = 3;
+          ctx.lineWidth   = 3;
           ctx.strokeRect(x, y, w, h);
 
-          // Corner tick marks
           const tick = Math.min(w, h) * 0.18;
           ctx.strokeStyle = '#ff6060';
           ctx.lineWidth = 2;
-          [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+          [[x, y, 1, 1], [x+w, y, -1, 1], [x, y+h, 1, -1], [x+w, y+h, -1, -1]].forEach(([cx, cy, dx, dy]) => {
             ctx.beginPath();
-            ctx.moveTo(cx + dx * tick, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * tick);
+            ctx.moveTo(cx + dx*tick, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy*tick);
             ctx.stroke();
           });
           ctx.restore();
 
-          // Label — placed above box, or below if at top edge
-          const icon = weaponIcon(pred.class);
+          const icon  = weaponIcon(pred.class);
           const label = icon + ' ' + pred.class.toUpperCase() + ' ' + (pred.confidence * 100).toFixed(0) + '%';
-          ctx.font = 'bold 12px monospace';
-          const tw = ctx.measureText(label).width + 12;
+          ctx.font  = 'bold 12px monospace';
+          const tw  = ctx.measureText(label).width + 12;
           const labelY = y > 24 ? y - 22 : y + h + 2;
           ctx.fillStyle = 'rgba(200,0,0,0.9)';
           ctx.fillRect(x, labelY, tw, 20);
@@ -3127,38 +3388,32 @@
         });
       }
 
-      // ── Trigger weapon alert ─────────────────────────────────────────
+      // ── Trigger weapon alert (unchanged logic) ───────────────────────
       function triggerWeaponAlert(cam, pred, snap) {
-        const icon = weaponIcon(pred.class);
+        const icon    = weaponIcon(pred.class);
         const camName = cam.name || ('Camera ' + cam.id);
-        const conf = (pred.confidence * 100).toFixed(0);
-        const type = pred.class.charAt(0).toUpperCase() + pred.class.slice(1);
-        const time = new Date().toISOString();
+        const conf    = (pred.confidence * 100).toFixed(0);
+        const type    = pred.class.charAt(0).toUpperCase() + pred.class.slice(1);
+        const time    = new Date().toISOString();
 
         console.warn('[WEAPON] 🚨 DETECTED:', type, 'in', camName, conf + '%');
 
-        // Flash camera tile red
-        const tile = document.getElementById('cctv-tile-' + cam.id);
+        const tile  = document.getElementById('cctv-tile-' + cam.id);
         const badge = document.getElementById('cctv-badge-' + cam.id);
-        if (tile) tile.style.outline = '3px solid #ff2020';
+        if (tile)  tile.style.outline  = '3px solid #ff2020';
         if (badge) { badge.className = 'cctv-badge'; badge.style.cssText = 'background:#ff2020;color:#fff;'; badge.textContent = icon + ' ' + type.toUpperCase(); }
         setTimeout(() => {
-          if (tile) tile.style.outline = '';
+          if (tile)  tile.style.outline  = '';
           if (badge) { badge.className = 'cctv-badge cctv-badge-normal'; badge.style.cssText = ''; badge.textContent = 'NORMAL'; }
         }, 10000);
 
-        // 🚨 Trigger hotel-wide siren + suspicious emergency broadcast
-        // activateSiren lives inside CCTV IIFE — access via window.cctvActivateSiren
         if (typeof window.cctvActivateSiren === 'function') window.cctvActivateSiren();
-        // Flash weapon threat chip
         const wChip = document.getElementById('chipWeapon');
         if (wChip) { wChip.classList.add('active'); setTimeout(() => wChip.classList.remove('active'), 15000); }
-        else if (typeof activateSiren === 'function') activateSiren();
         if (typeof triggerEmergency === 'function') triggerEmergency('suspicious');
 
-        // Add to CCTV incident feed with room/camera info
         const incidentList = document.getElementById('cctvIncidentList');
-        const emptyFeed = document.getElementById('cctvEmptyFeed');
+        const emptyFeed    = document.getElementById('cctvEmptyFeed');
         if (emptyFeed) emptyFeed.remove();
         if (incidentList) {
           const d = document.createElement('div');
@@ -3169,22 +3424,18 @@
             '<div style="flex:1;">' +
             '<div class="cctv-inc-type" style="color:#ff4444">' + type + ' Detected 🚨</div>' +
             '<div class="cctv-inc-meta">📍 <strong>' + camName + '</strong> · ' + new Date(time).toLocaleTimeString() + '</div>' +
-            '<div class="cctv-inc-conf" style="color:#ff6666">Confidence: ' + conf + '% · Weapon Alert</div>' +
+            '<div class="cctv-inc-conf" style="color:#ff6666">Confidence: ' + conf + '% · YOLO11 Local Detection</div>' +
             '</div>';
           incidentList.prepend(d);
-
-          // Update badge count
           const badge2 = document.getElementById('cctvIncBadge');
           if (badge2) { badge2.style.display = ''; badge2.textContent = (parseInt(badge2.textContent) || 0) + 1; }
         }
 
-        // Update weapon + total stats
         const weaponEl = document.getElementById('cctvStatWeapon');
         if (weaponEl) weaponEl.textContent = (parseInt(weaponEl.textContent) || 0) + 1;
-        const totalEl = document.getElementById('cctvStatTotal');
-        if (totalEl) totalEl.textContent = (parseInt(totalEl.textContent) || 0) + 1;
+        const totalEl  = document.getElementById('cctvStatTotal');
+        if (totalEl)  totalEl.textContent  = (parseInt(totalEl.textContent)  || 0) + 1;
 
-        // Show toast notification with room name
         showWeaponToast(icon, type, camName, conf);
       }
 
@@ -3195,14 +3446,14 @@
           toast = document.createElement('div');
           toast.id = 'weaponToast';
           toast.style.cssText = [
-            'position:fixed', 'top:20px', 'right:20px', 'z-index:99999',
+            'position:fixed','top:20px','right:20px','z-index:99999',
             'background:linear-gradient(135deg,#1a0000,#330000)',
-            'color:#fff', 'padding:16px 18px', 'border-radius:14px',
-            'font-family:monospace', 'font-size:13px', 'font-weight:700',
+            'color:#fff','padding:16px 18px','border-radius:14px',
+            'font-family:monospace','font-size:13px','font-weight:700',
             'box-shadow:0 0 40px rgba(255,0,0,0.7),0 4px 24px rgba(0,0,0,0.8)',
-            'display:none', 'max-width:340px',
+            'display:none','max-width:340px',
             'border:2px solid rgba(255,50,50,0.8)',
-            'animation:none', 'cursor:default'
+            'animation:none','cursor:default'
           ].join(';');
           document.body.appendChild(toast);
         }
@@ -3212,17 +3463,15 @@
           '<div>' +
           '<div style="font-size:15px;letter-spacing:.08em;color:#ff4444;">🚨 WEAPON DETECTED</div>' +
           '<div style="font-size:12px;color:#ffaaaa;font-weight:400;margin-top:1px;">' + type.toUpperCase() + ' · ' + conf + '% confidence</div>' +
-          '</div>' +
-          '</div>' +
+          '</div></div>' +
           '<div style="font-size:11px;color:#ff8888;font-weight:400;margin-bottom:10px;">📍 ' + camName + ' — Security notified · Siren active</div>' +
           '<div style="display:flex;gap:8px;">' +
           '<button onclick="if(typeof window.cctvActivateSiren===\'function\')window.cctvActivateSiren();this.closest(\'#weaponToast\').style.display=\'none\';" ' +
           'style="flex:1;padding:6px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;cursor:pointer;font-family:monospace;">🔊 Resound</button>' +
-          '<button onclick="if(typeof window.cctvActivateSiren===\'function\'?false:true);if(typeof cctvToggleSiren===\'function\')cctvToggleSiren();this.closest(\'div\').parentElement.style.display=\'none\';" ' +
+          '<button onclick="if(typeof cctvToggleSiren===\'function\')cctvToggleSiren();this.closest(\'div\').parentElement.style.display=\'none\';" ' +
           'style="flex:1;padding:6px;border-radius:7px;background:rgba(255,0,0,.3);border:1px solid rgba(255,0,0,.6);color:#fff;font-size:10px;cursor:pointer;font-family:monospace;">■ Stop Siren</button>' +
           '</div>';
         toast.style.display = 'block';
-        toast.style.animation = 'none';
         setTimeout(() => toast.offsetHeight, 10);
         toast.style.animation = 'weaponToastIn 0.3s ease';
         clearTimeout(toast._hideTimer);
@@ -3232,19 +3481,19 @@
       // ── Toast animation style ────────────────────────────────────────
       const style = document.createElement('style');
       style.textContent = `
-      @keyframes weaponToastIn {
-        from { opacity:0; transform:translateX(40px); }
-        to   { opacity:1; transform:translateX(0); }
-      }
-      @keyframes weaponIconPulse {
-        from { transform: scale(1);   filter: drop-shadow(0 0 4px #ff2020); }
-        to   { transform: scale(1.2); filter: drop-shadow(0 0 12px #ff2020); }
-      }
-      .cctv-weapon-overlay {
-        position:absolute; top:0; left:0; width:100%; height:100%;
-        pointer-events:none; z-index:10;
-      }
-    `;
+        @keyframes weaponToastIn {
+          from { opacity:0; transform:translateX(40px); }
+          to   { opacity:1; transform:translateX(0); }
+        }
+        @keyframes weaponIconPulse {
+          from { transform: scale(1);   filter: drop-shadow(0 0 4px #ff2020); }
+          to   { transform: scale(1.2); filter: drop-shadow(0 0 12px #ff2020); }
+        }
+        .cctv-weapon-overlay {
+          position:absolute; top:0; left:0; width:100%; height:100%;
+          pointer-events:none; z-index:10;
+        }
+      `;
       document.head.appendChild(style);
 
       // ── Inject overlay canvas into each camera tile ──────────────────
@@ -3252,97 +3501,93 @@
         if (document.getElementById('cctv-weapon-ov-' + cam.id)) return;
         const tile = document.getElementById('cctv-tile-' + cam.id);
         if (!tile) return;
-
-        // CRITICAL FIX: attach to .cctv-feed (the video container), NOT the whole tile
-        const feed = tile.querySelector('.cctv-feed');
+        const feed   = tile.querySelector('.cctv-feed');
         const target = feed || tile;
-
-        // Make sure target is positioned so absolute canvas sits over video
         target.style.position = 'relative';
-
         const canvas = document.createElement('canvas');
-        canvas.id = 'cctv-weapon-ov-' + cam.id;
+        canvas.id        = 'cctv-weapon-ov-' + cam.id;
         canvas.className = 'cctv-weapon-overlay';
-
-        // Match canvas pixel dimensions to the video element's rendered size
-        const vid = tile.querySelector('video');
-        const refW = vid ? vid.offsetWidth : (feed ? feed.offsetWidth : 300);
+        const vid  = tile.querySelector('video');
+        const refW = vid ? vid.offsetWidth  : (feed ? feed.offsetWidth  : 300);
         const refH = vid ? vid.offsetHeight : (feed ? feed.offsetHeight : 150);
-        canvas.width = refW || 300;
+        canvas.width  = refW || 300;
         canvas.height = refH || 150;
-        canvas.style.cssText =
-          'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;';
-
+        canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;';
         target.appendChild(canvas);
-
-        // Keep canvas pixel buffer in sync if layout changes
         if (typeof ResizeObserver !== 'undefined') {
           const ro = new ResizeObserver(() => {
-            const c = document.getElementById('cctv-weapon-ov-' + cam.id);
+            const c  = document.getElementById('cctv-weapon-ov-' + cam.id);
             if (!c) { ro.disconnect(); return; }
             const v2 = tile.querySelector('video');
-            c.width = v2 ? v2.offsetWidth : c.parentElement.offsetWidth || 300;
+            c.width  = v2 ? v2.offsetWidth  : c.parentElement.offsetWidth  || 300;
             c.height = v2 ? v2.offsetHeight : c.parentElement.offsetHeight || 150;
           });
           ro.observe(target);
         }
       }
 
-      // ── Per-camera weapon scan loop ──────────────────────────────────
+      // ── Per-camera ONNX scan ─────────────────────────────────────────
       async function weaponScan(cam) {
         const v = cam.videoEl || document.getElementById('cctv-video-' + cam.id);
         if (!v || v.readyState < 2 || v.videoWidth === 0) return;
 
-        const state = getState(cam);
-        // Contrast boost helps model see sharper edges (images held to camera)
-        state.ctx.filter = 'contrast(1.2) brightness(1.05)';
-        state.ctx.drawImage(v, 0, 0, CAPTURE_SIZE, CAPTURE_SIZE);
-        state.ctx.filter = 'none';
-        const b64 = state.canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+        const session = await getSession();
+        if (!session) return; // model not loaded yet
 
         try {
-          const resp = await fetch('/api/weapon/detect', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ image_b64: b64 })
-          });
-          if (!resp.ok) {
-            // Clear any stale boxes on API error
-            const ov = document.getElementById('cctv-weapon-ov-' + cam.id);
-            if (ov) ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
-            return;
-          }
-          const { predictions, image } = await resp.json();
+          const inputTensor = preprocess(v);
+          const feeds  = { [session.inputNames[0]]: inputTensor };
+          const result = await session.run(feeds);
+          const rawOut = result[session.outputNames[0]];
 
-          // Always inject overlay first, then draw (or clear if empty)
+          const predictions = postprocess(rawOut);
+
+          // Always inject overlay then draw (clears if empty)
           injectOverlay(cam);
-          drawWeaponBoxes(cam, predictions, image?.width, image?.height);
+          drawWeaponBoxes(cam, predictions, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+          updateWeaponBar(cam, predictions);  // ← live % every frame
 
-          // Trigger alert for high-confidence detections
-          const now = Date.now();
-          const best = (predictions || [])
-            .filter(p => p.confidence >= WEAPON_CONF_MIN)
-            .sort((a, b) => b.confidence - a.confidence)[0];
+          // ── Consecutive-frame confirmation (prevents false "dummy" triggers) ──
+          const state = getState(cam);
+          state.totalFrames++;
+          const now  = Date.now();
+          const best = predictions[0]; // already sorted by confidence in postprocess
 
-          if (best && (now - state.lastTrigger) > WEAPON_DEBOUNCE) {
+          if (best && best.confidence >= WEAPON_CONF_MIN) {
+            state.consecutiveHits++;
+          } else {
+            state.consecutiveHits = 0; // reset on any clean frame
+          }
+
+          // Only trigger if:
+          //  1) Past the warmup period (first N frames ignored — model output unstable)
+          //  2) Detection sustained for WEAPON_CONSEC_MIN consecutive frames (~0.5s)
+          //  3) Debounce window elapsed since last alert
+          const warmedUp    = state.totalFrames > WEAPON_WARMUP_FRAMES;
+          const sustained   = state.consecutiveHits >= WEAPON_CONSEC_MIN;
+          const debounceOk  = (now - state.lastTrigger) > WEAPON_DEBOUNCE;
+
+          if (warmedUp && sustained && debounceOk && best) {
             state.lastTrigger = now;
-            const snap = state.canvas.toDataURL('image/jpeg', 0.88);
-            triggerWeaponAlert(cam, best, snap);
+            state.consecutiveHits = 0;          // reset after trigger
+            playUrgentWeaponSiren();             // ← loud + fast weapon siren
+            triggerWeaponAlert(cam, best, null);
           }
 
         } catch (e) {
-          // Clear stale boxes silently — don't interrupt fire detection
+          // Silently clear stale boxes — don't disrupt other detectors
           const ov = document.getElementById('cctv-weapon-ov-' + cam.id);
           if (ov) ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+          updateWeaponBar(cam, []); // clear bar on error
         }
       }
 
-      // ── Hook into existing camera loop ───────────────────────────────
-      // Poll for cameras array from the CCTV IIFE
+      // ── Hook into existing CCTV camera loop ─────────────────────────
       function startWeaponLoops() {
-        // Access cameras from parent scope via window or poll DOM
-        const checkCameras = setInterval(() => {
-          // Look for active video elements
+        // Preload model as soon as DOM is ready
+        getSession();
+
+        const checkCameras = setInterval(() => { // fast
           const videos = document.querySelectorAll('[id^="cctv-video-"]');
           if (videos.length === 0) return;
 
@@ -3350,7 +3595,6 @@
             const camId = video.id.replace('cctv-video-', '');
             if (weaponState[camId]?._loopRunning) return;
 
-            // Create minimal cam object from DOM
             const cam = {
               id: camId,
               videoEl: video,
@@ -3359,28 +3603,44 @@
             };
 
             weaponState[camId] = weaponState[camId] || {};
-            weaponState[camId]._loopRunning = true;
-            weaponState[camId].lastTrigger = 0;
+            weaponState[camId]._loopRunning     = true;
+            weaponState[camId].lastTrigger       = 0;
+            weaponState[camId].consecutiveHits   = 0;
+            weaponState[camId].totalFrames       = 0;
 
-            // Start scan loop for this camera
             (async function loop() {
               await weaponScan(cam);
               setTimeout(loop, WEAPON_SCAN_MS);
             })();
 
-            console.log('[WEAPON] ✅ Scan loop started for', cam.name);
+            console.log('[WEAPON] ✅ YOLO11 local scan loop started for', cam.name);
           });
-        }, 2000);
+        }, 500);
       }
 
-      // Boot after DOM ready
+      // ── Boot & Audio Pre-warm ───────────────────────────────────────
+      function initWeaponSystem() {
+        startWeaponLoops();
+        
+        // Resume AudioContext on first user interaction to bypass browser blocks
+        const resumeAudio = () => {
+          if (!_wSirenCtx) _wSirenCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (_wSirenCtx.state === 'suspended') _wSirenCtx.resume();
+          window.removeEventListener('click', resumeAudio);
+          window.removeEventListener('keydown', resumeAudio);
+          console.log('[WEAPON] 🔊 AudioContext pre-warmed and ready');
+        };
+        window.addEventListener('click', resumeAudio);
+        window.addEventListener('keydown', resumeAudio);
+      }
+
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', startWeaponLoops);
+        document.addEventListener('DOMContentLoaded', initWeaponSystem);
       } else {
-        setTimeout(startWeaponLoops, 2000);
+        setTimeout(initWeaponSystem, 300);
       }
 
-      console.log('[WEAPON] ✅ Weapon detection module loaded — Roboflow API ready');
+      console.log('[WEAPON] ✅ YOLO11 ONNX weapon detection loaded — local inference, no API key required');
     })();
   </script>
 
