@@ -1,0 +1,163 @@
+/* ==========================================================================
+   RESQAI — UNIFIED DESIGN TOKEN SYSTEM
+   Architectural Calm | Three Distinct Ecosystem Identities | WCAG 2.2 AA
+   ========================================================================== */
+
+:root {
+  /* --- Primary Neutral Palette (Architectural Calm) --- */
+  --rq-canvas: #F3F2ED;
+  --rq-surface: #FFFFFF;
+  --rq-surface-soft: #EBECE6;
+  --rq-surface-raised: #FAF9F6;
+
+  --rq-ink: #17231F;
+  --rq-text-primary: #17231F;
+  --rq-text-secondary: #4A5852;
+  --rq-text-muted: #66736D;
+
+  --rq-border: #D8DED7;
+  --rq-border-strong: #B8C3BA;
+
+  /* --- Brand & Semantic Palette --- */
+  --rq-brand: #24584D;
+  --rq-brand-hover: #19473D;
+  --rq-brand-dark: #173B33;
+  --rq-brand-soft: #E3EEE8;
+
+  --rq-emergency: #BD3F35;
+  --rq-emergency-hover: #A6322A;
+  --rq-emergency-soft: #F9E9E6;
+
+  --rq-warning: #A86D18;
+  --rq-warning-soft: #F7EEDC;
+
+  --rq-success: #267653;
+  --rq-success-soft: #E5F1E9;
+
+  --rq-info: #416D86;
+  --rq-info-soft: #E7EFF4;
+
+  --rq-blueprint: #52778D;
+
+  /* --- Dark Operational Surfaces (Maps, Telemetry, SQL Editor) --- */
+  --rq-dark-bg: #17231F;
+  --rq-dark-surface: #202E29;
+  --rq-dark-elevated: #293A34;
+  --rq-dark-text: #F5F5EF;
+  --rq-dark-muted: #A9B6AE;
+  --rq-dark-border: #3A4B43;
+
+  /* --- Typography --- */
+  --rq-font-display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --rq-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --rq-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* --- Fluid Type Scale --- */
+  --rq-text-hero: clamp(2.5rem, 4.5vw, 4.5rem);
+  --rq-text-page-title: clamp(1.75rem, 2.5vw, 2.5rem);
+  --rq-text-section: clamp(1.25rem, 1.8vw, 1.75rem);
+  --rq-text-card: 1.0625rem;
+  --rq-text-body: 0.9375rem;
+  --rq-text-meta: 0.8125rem;
+  --rq-text-mono: 0.8125rem;
+
+  /* --- Spacing Scale (4px base) --- */
+  --rq-space-1: 4px;
+  --rq-space-2: 8px;
+  --rq-space-3: 12px;
+  --rq-space-4: 16px;
+  --rq-space-5: 20px;
+  --rq-space-6: 24px;
+  --rq-space-8: 32px;
+  --rq-space-10: 40px;
+  --rq-space-12: 48px;
+  --rq-space-16: 64px;
+  --rq-space-20: 80px;
+  --rq-space-24: 96px;
+
+  /* --- Radii --- */
+  --rq-radius-sm: 6px;
+  --rq-radius-control: 8px;
+  --rq-radius-card: 14px;
+  --rq-radius-modal: 18px;
+  --rq-radius-pill: 9999px;
+
+  /* --- Elevation & Shadows (Minimal, Architectural) --- */
+  --rq-shadow-xs: 0 1px 2px rgba(23, 35, 31, 0.04);
+  --rq-shadow-sm: 0 2px 6px rgba(23, 35, 31, 0.05), 0 1px 2px rgba(23, 35, 31, 0.03);
+  --rq-shadow-md: 0 8px 24px rgba(23, 35, 31, 0.07), 0 2px 6px rgba(23, 35, 31, 0.04);
+  --rq-shadow-lg: 0 16px 40px rgba(23, 35, 31, 0.10), 0 4px 12px rgba(23, 35, 31, 0.05);
+
+  /* --- Motion --- */
+  --rq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rq-duration-fast: 140ms;
+  --rq-duration-base: 180ms;
+  --rq-duration-slow: 240ms;
+
+  /* --- Active Ecosystem Defaults (Global / Crisis) --- */
+  --eco-accent: var(--rq-brand);
+  --eco-accent-hover: var(--rq-brand-hover);
+  --eco-accent-soft: var(--rq-brand-soft);
+  --eco-secondary: var(--rq-emergency);
+  --eco-nav-bg: #17231F;
+  --eco-nav-text: #F5F5EF;
+}
+
+/* ==========================================================================
+   ECOSYSTEM 1: CRISIS MANAGEMENT
+   Operational Command, High-Clarity Signal, Forest + Signal Red + Amber
+   ========================================================================== */
+[data-ecosystem="crisis"] {
+  --eco-accent: #24584D;
+  --eco-accent-hover: #19473D;
+  --eco-accent-soft: #E3EEE8;
+  --eco-secondary: #BD3F35;
+  --eco-nav-bg: #17231F;
+  --eco-nav-text: #F5F5EF;
+}
+
+/* ==========================================================================
+   ECOSYSTEM 2: ECOPLUS (ECHO+)
+   Hospitality-Inspired, Warm Mineral, Forest Green + Muted Brass
+   ========================================================================== */
+[data-ecosystem="ecoplus"] {
+  --rq-canvas: #F5F3EE;
+  --rq-surface: #FFFFFF;
+  --rq-surface-soft: #ECE8DF;
+  --rq-surface-raised: #FAF8F4;
+  --rq-border: #DDD7CB;
+  --rq-border-strong: #C5BDB0;
+  --eco-accent: #1D4E42;
+  --eco-accent-hover: #153A31;
+  --eco-accent-soft: #E4EDE9;
+  --eco-secondary: #9E7B46;
+  --eco-brass: #B08D57;
+  --eco-brass-soft: #F5EFE4;
+  --eco-nav-bg: #192823;
+  --eco-nav-text: #F7F5F0;
+  --rq-font-display: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+}
+
+/* ==========================================================================
+   ECOSYSTEM 3: CUSTOM RESCUE BUILDER
+   Technical Engineering Workspace, Blueprint Blue + Graphite + Warm Neutral
+   ========================================================================== */
+[data-ecosystem="builder"] {
+  --rq-canvas: #F1F3F5;
+  --rq-surface: #FFFFFF;
+  --rq-surface-soft: #E6EAEE;
+  --rq-surface-raised: #F8FAFC;
+  --rq-ink: #1A2228;
+  --rq-text-primary: #1A2228;
+  --rq-text-secondary: #4B5864;
+  --rq-text-muted: #697682;
+  --rq-border: #D5DCE2;
+  --rq-border-strong: #B6C2CC;
+  --eco-accent: #2E5E82;
+  --eco-accent-hover: #234966;
+  --eco-accent-soft: #E5EEF5;
+  --eco-secondary: #24584D;
+  --eco-nav-bg: #1A2228;
+  --eco-nav-text: #F4F6F8;
+  --rq-font-display: 'Space Grotesk', 'Manrope', sans-serif;
+}

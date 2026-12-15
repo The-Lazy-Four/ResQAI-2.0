@@ -1,0 +1,82 @@
+/* ==========================================================================
+   RESQAI — ECOSYSTEM 1: CRISIS MANAGEMENT
+   Operational Command | High-Clarity Signal | Fixes ISS-03 (Sidebar Overlap)
+   ========================================================================== */
+
+[data-ecosystem="crisis"] body,
+body[data-ecosystem="crisis"] {
+  background-color: var(--rq-canvas) !important;
+  color: var(--rq-text-primary) !important;
+  font-family: var(--rq-font-body) !important;
+}
+
+/* Deep Forest Navigation Sidebar */
+[data-ecosystem="crisis"] aside {
+  background-color: var(--eco-nav-bg) !important;
+  color: var(--eco-nav-text) !important;
+  border-right: 1px solid var(--rq-dark-border) !important;
+}
+
+[data-ecosystem="crisis"] aside a,
+[data-ecosystem="crisis"] aside button {
+  color: var(--eco-nav-text);
+}
+
+/* Fix ISS-03: Prevent sidebar from overlapping main at <= 1024px */
+@media (max-width: 1024px) {
+  [data-ecosystem="crisis"] aside {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 60 !important;
+    transform: translateX(-100%);
+    transition: transform 200ms var(--rq-ease);
+  }
+  [data-ecosystem="crisis"] aside.open,
+  [data-ecosystem="crisis"] aside.mobile-open {
+    transform: translateX(0);
+  }
+  [data-ecosystem="crisis"] main,
+  [data-ecosystem="crisis"] .md\:ml-72 {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* Cards & Operational Panels */
+[data-ecosystem="crisis"] .bg-surface-container-low,
+[data-ecosystem="crisis"] .bg-surface-container-high,
+[data-ecosystem="crisis"] .bg-slate-900,
+[data-ecosystem="crisis"] .bg-\[\#181c22\],
+[data-ecosystem="crisis"] .glass-card {
+  background-color: var(--rq-surface) !important;
+  color: var(--rq-text-primary) !important;
+  border: 1px solid var(--rq-border) !important;
+  border-radius: var(--rq-radius-card) !important;
+  box-shadow: var(--rq-shadow-xs) !important;
+  backdrop-filter: none !important;
+}
+
+/* Selective Dark Surface for SQL Editor & Map Containers */
+[data-ecosystem="crisis"] #sql-editor,
+[data-ecosystem="crisis"] textarea#sql-input,
+[data-ecosystem="crisis"] .sql-editor-surface {
+  background-color: var(--rq-dark-bg) !important;
+  color: var(--rq-dark-text) !important;
+  border: 1px solid var(--rq-dark-border) !important;
+  font-family: var(--rq-font-mono) !important;
+}
+
+/* High-contrast text overrides */
+[data-ecosystem="crisis"] main h1,
+[data-ecosystem="crisis"] main h2,
+[data-ecosystem="crisis"] main h3,
+[data-ecosystem="crisis"] main .text-white {
+  color: var(--rq-text-primary) !important;
+}
+
+[data-ecosystem="crisis"] main .text-slate-400,
+[data-ecosystem="crisis"] main .text-gray-400 {
+  color: var(--rq-text-secondary) !important;
+}

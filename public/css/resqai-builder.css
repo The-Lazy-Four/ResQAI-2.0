@@ -1,0 +1,56 @@
+/* ==========================================================================
+   RESQAI — ECOSYSTEM 3: CUSTOM RESCUE BUILDER
+   Engineering Workspace | Blueprint Blue, Graphite & Warm Neutral
+   Fixes ISS-04 (Header overlap & overflow) & ISS-11 (Org-select footer)
+   ========================================================================== */
+
+[data-ecosystem="builder"] body,
+body[data-ecosystem="builder"] {
+  background-color: var(--rq-canvas) !important;
+  color: var(--rq-text-primary) !important;
+  font-family: var(--rq-font-body) !important;
+  overflow-x: hidden;
+}
+
+/* Fix ISS-04: Ensure fixed header never covers main h1 */
+[data-ecosystem="builder"] main {
+  padding-top: 88px !important;
+}
+
+/* Fix ISS-11: Prevent footer from overlapping org-select cards */
+[data-ecosystem="builder"] footer {
+  position: static !important;
+  margin-top: 48px !important;
+}
+
+/* Engineering Cards & Surfaces */
+[data-ecosystem="builder"] .card,
+[data-ecosystem="builder"] .system-card,
+[data-ecosystem="builder"] .org-card,
+[data-ecosystem="builder"] .glass-card {
+  background-color: var(--rq-surface) !important;
+  border: 1px solid var(--rq-border) !important;
+  border-radius: var(--rq-radius-card) !important;
+  box-shadow: var(--rq-shadow-xs) !important;
+  color: var(--rq-text-primary) !important;
+  backdrop-filter: none !important;
+}
+
+/* Blueprint Accent Buttons */
+[data-ecosystem="builder"] .btn-primary,
+[data-ecosystem="builder"] button[type="submit"] {
+  background-color: var(--eco-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--rq-radius-control) !important;
+}
+[data-ecosystem="builder"] .btn-primary:hover,
+[data-ecosystem="builder"] button[type="submit"]:hover {
+  background-color: var(--eco-accent-hover) !important;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  [data-ecosystem="builder"] .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
