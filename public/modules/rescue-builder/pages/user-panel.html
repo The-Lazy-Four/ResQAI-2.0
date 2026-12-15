@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html data-ecosystem="builder" lang="en" class="dark">
 
 <head>
   <meta charset="utf-8" />
@@ -19,8 +19,8 @@
       darkMode: "class",
       theme: {
         extend: {
-          colors: { "surface-container-lowest": "#0a0e14", "on-surface-variant": "#e4beba", "primary": "#ffb3ae", "surface-bright": "#353940", "on-primary": "#68000b", "surface-container-low": "#181c22", "outline": "#ab8986", "surface": "#10141a", "surface-container": "#1c2026", "outline-variant": "#5b403e", "on-surface": "#dfe2eb", "surface-container-high": "#262a31", "surface-tint": "#ffb3ae", "error-container": "#93000a", "secondary": "#a6e6ff", "primary-container": "#ff5352", "surface-container-highest": "#31353c", "secondary-container": "#14d1ff", "on-secondary": "#003543", "background": "#10141a", "tertiary": "#ddb7ff", "on-primary-container": "#5c0008", "error": "#ffb4ab" },
-          fontFamily: { headline: ["Space Grotesk"], body: ["Inter"], mono: ["JetBrains Mono"] }
+          colors: { "surface-container-lowest": "#E7EAF3", "on-surface-variant": "#e4beba", "primary": "#ffb3ae", "surface-bright": "#353940", "on-primary": "#68000b", "surface-container-low": "#D8DEED", "outline": "#ab8986", "surface": "#10141a", "surface-container": "#1c2026", "outline-variant": "#5b403e", "on-surface": "#1B2745", "surface-container-high": "#262a31", "surface-tint": "#ffb3ae", "error-container": "#93000a", "secondary": "#a6e6ff", "primary-container": "#4057B8", "surface-container-highest": "#31353c", "secondary-container": "#8899E2", "on-secondary": "#003543", "background": "#10141a", "tertiary": "#ddb7ff", "on-primary-container": "#5c0008", "error": "#ffb4ab" },
+          fontFamily: { headline: ["Bricolage Grotesque"], body: ["Inter"], mono: ["JetBrains Mono"] }
         }
       }
     }
@@ -162,7 +162,7 @@
       gap: 8px;
       padding: 10px 18px;
       border-radius: 10px;
-      font-family: 'Space Grotesk';
+      font-family: 'Bricolage Grotesque';
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -175,7 +175,7 @@
 
     .nav-tab:hover {
       background: rgba(255, 255, 255, 0.04);
-      color: #94a3b8
+      color: #63718C
     }
 
     .nav-tab.active {
@@ -197,7 +197,7 @@
       padding: 20px;
       border-radius: 16px;
       font-weight: 900;
-      font-family: 'Space Grotesk';
+      font-family: 'Bricolage Grotesque';
       font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.12em;
@@ -241,7 +241,7 @@
       justify-content: center;
       font-weight: 800;
       font-size: 12px;
-      font-family: 'Space Grotesk'
+      font-family: 'Bricolage Grotesque'
     }
 
     .chat-bubble {
@@ -296,12 +296,12 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 14px 16px;
-      color: #dfe2eb;
+      color: #1B2745;
       font-size: 14px;
       resize: none;
       width: 100%;
       outline: none;
-      font-family: 'Inter';
+      font-family: 'Manrope';
       transition: border-color 0.2s;
       height: 52px;
       max-height: 120px;
@@ -316,9 +316,15 @@
   <!-- Socket.IO client -->
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/resqSocket.js"></script>
+
+    <link rel="stylesheet" href="/css/resqai-design-tokens.css" />
+    <link rel="stylesheet" href="/css/resqai-components.css" />
+    <link rel="stylesheet" href="/css/resqai-motion.css" />
+    <link rel="stylesheet" href="/css/resqai-builder.css" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
-<body class="bg-[#0a0e14] text-on-surface font-body min-h-screen mobile-rescue-builder mobile-rescue-user cool-ui">
+<body class="bg-[#E7EAF3] text-on-surface font-body min-h-screen mobile-rescue-builder mobile-rescue-user cool-ui">
 
   <div id="toast"></div>
 
@@ -345,7 +351,7 @@
 
   <!-- Nav Tabs -->
   <div
-    class="fixed top-14 left-0 w-full z-40 bg-[#0a0e14]/95 backdrop-blur-md border-b border-white/5 px-4 py-2 flex gap-1.5 overflow-x-auto">
+    class="fixed top-14 left-0 w-full z-40 bg-[#E7EAF3]/95 backdrop-blur-md border-b border-white/5 px-4 py-2 flex gap-1.5 overflow-x-auto">
     <button class="nav-tab active" onclick="showTab('home')" id="tab-home"><span
         class="material-symbols-outlined text-base">home</span> Home</button>
     <button class="nav-tab" onclick="showTab('sos')" id="tab-sos"><span
@@ -837,7 +843,7 @@
       document.getElementById('sos-type-grid').innerHTML = types.map(t => `
       <button onclick="selectSOSType('${t.id}','${t.label}')" class="sos-type-btn p-3 rounded-xl text-center transition-all" style="background:${t.color}12;border:1px solid ${t.color}30;color:${t.color};" id="sos-type-${t.id}">
         <div style="font-size:22px;">${t.icon}</div>
-        <div style="font-size:10px;font-weight:700;font-family:'Space Grotesk';text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">${t.label}</div>
+        <div style="font-size:10px;font-weight:700;font-family:'Bricolage Grotesque';text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">${t.label}</div>
       </button>`).join('');
     }
 
@@ -895,7 +901,7 @@
         document.getElementById('sos-type-grid').innerHTML = types.map(t => `
       <button onclick="selectSOSType('${t.id}','${t.label}')" class="sos-type-btn p-3 rounded-xl text-center transition-all" style="background:${t.color}12;border:1px solid ${t.color}30;color:${t.color};" id="sos-type-${t.id}">
         <div style="font-size:22px;">${t.icon}</div>
-        <div style="font-size:10px;font-weight:700;font-family:'Space Grotesk';text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">${t.label}</div>
+        <div style="font-size:10px;font-weight:700;font-family:'Bricolage Grotesque';text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">${t.label}</div>
       </button>`).join('');
 
       } catch (err) { toast('Error loading system: ' + err.message, 'error'); }
@@ -1032,9 +1038,9 @@
     async function loadAlerts() {
       try {
         const resp = await fetch(`${API}/${systemID}/alerts`);
-        if (!resp.ok) return;
+        if (!resp.ok) throw new Error('Failed to load alerts');
         const { alerts } = await resp.json();
-        const displayAlerts = alerts?.length ? alerts : getMockAlerts();
+        const displayAlerts = Array.isArray(alerts) ? alerts : [];
         const count = displayAlerts?.length || 0;
         document.getElementById('qstat-alerts').textContent = count;
 
@@ -1066,19 +1072,9 @@
         }
       } catch (err) {
         console.warn('Alert load error:', err);
-        const displayAlerts = getMockAlerts();
-        const renderAlert = (a) => `
-        <div class="alert-card border-l-4 border-rose-400/60">
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="text-sm">${a.severity === 'critical' ? '🚨' : '⚠️'}</span>
-            <span class="text-rose-400 text-[10px] font-headline font-bold uppercase tracking-wider">${a.severity}</span>
-            <span class="text-slate-600 text-[10px] ml-auto font-mono">${new Date(a.created_at).toLocaleString()}</span>
-          </div>
-          <p class="text-slate-300 text-sm leading-relaxed">${a.message}</p>
-        </div>`;
-        document.getElementById('qstat-alerts').textContent = displayAlerts.length;
-        document.getElementById('home-alerts-preview').innerHTML = displayAlerts.slice(0, 2).map(renderAlert).join('');
-        document.getElementById('all-alerts-list').innerHTML = displayAlerts.map(renderAlert).join('');
+        document.getElementById('qstat-alerts').textContent = '0';
+        document.getElementById('home-alerts-preview').innerHTML = '<div class="text-slate-600 text-sm text-center py-4 flex items-center justify-center gap-2"><span class="material-symbols-outlined text-base">error</span> Unable to load alerts</div>';
+        document.getElementById('all-alerts-list').innerHTML = '<div class="text-slate-600 text-sm text-center py-8">Unable to load live alerts right now.</div>';
       }
     }
 
@@ -1208,11 +1204,14 @@ Give a clear, calm, and practical emergency response. Be specific to this organi
     async function loadActivity() {
       try {
         const resp = await fetch(`${API}/logs/activity?systemId=${systemID}&limit=30`);
-        if (!resp.ok) return;
+        if (!resp.ok) throw new Error('Failed to load activity');
         const { logs } = await resp.json();
         const list = document.getElementById('activity-list');
-        const displayLogs = logs?.length ? logs : getMockActivity();
-        if (!logs?.length) { list.innerHTML = '<div class="text-slate-600 text-sm text-center py-6">No live activity available</div>'; }
+        const displayLogs = Array.isArray(logs) ? logs : [];
+        if (!displayLogs.length) {
+          list.innerHTML = '<div class="text-slate-600 text-sm text-center py-6">No live activity available</div>';
+          return;
+        }
         const icons = { SYSTEM_CREATED: 'add_circle', SYSTEM_UPDATED: 'edit', EMERGENCY_SOS: 'emergency', ALERT_BROADCAST: 'campaign', AI_ANALYSIS: 'smart_toy', SQL_QUERY: 'database' };
         const colors = { SYSTEM_CREATED: 'emerald', SYSTEM_UPDATED: 'sky', EMERGENCY_SOS: 'rose', ALERT_BROADCAST: 'amber', AI_ANALYSIS: 'violet', SQL_QUERY: 'slate' };
         list.innerHTML = displayLogs.map(l => {
@@ -1228,7 +1227,10 @@ Give a clear, calm, and practical emergency response. Be specific to this organi
           <span class="text-slate-700 text-[10px] font-mono whitespace-nowrap">${new Date(l.created_at).toLocaleTimeString()}</span>
         </div>`;
         }).join('');
-      } catch (err) { console.warn('Activity load error:', err); }
+      } catch (err) {
+        console.warn('Activity load error:', err);
+        document.getElementById('activity-list').innerHTML = '<div class="text-slate-600 text-sm text-center py-6">Unable to load activity right now.</div>';
+      }
     }
 
     // ===== NAV =====

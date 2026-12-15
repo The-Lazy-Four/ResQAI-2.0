@@ -4,11 +4,11 @@
    ===================================================== */
 
 :root {
-  --rg-bg-dark: #0a0e14;
+  --rg-bg-dark: #E7EAF3;
   --rg-bg-card: rgba(24, 28, 34, 0.7);
   --rg-bg-card-hover: rgba(24, 28, 34, 0.85);
-  --rg-text-primary: #dfe2eb;
-  --rg-text-secondary: #94a3b8;
+  --rg-text-primary: #1B2745;
+  --rg-text-secondary: #63718C;
   --rg-text-muted: #64748b;
   --rg-border: rgba(255, 255, 255, 0.06);
   --rg-border-hover: rgba(255, 255, 255, 0.12);
@@ -22,8 +22,8 @@
   --rg-radius: 16px;
   --rg-radius-sm: 10px;
   --rg-radius-xs: 6px;
-  --rg-font-headline: 'Space Grotesk', sans-serif;
-  --rg-font-body: 'Inter', sans-serif;
+  --rg-font-headline: 'Bricolage Grotesque', sans-serif;
+  --rg-font-body: 'Manrope', sans-serif;
   --rg-font-mono: 'JetBrains Mono', monospace;
   --rg-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -427,7 +427,7 @@
 
 /* ===== RE-ANALYZE MODAL ===== */
 .rg-modal-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: rg-fade-in 0.2s ease; }
-.rg-modal { background: #181c22; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--rg-radius); padding: 32px; width: 90%; max-width: 480px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); animation: rg-fade-in 0.3s ease; }
+.rg-modal { background: #D8DEED; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--rg-radius); padding: 32px; width: 90%; max-width: 480px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); animation: rg-fade-in 0.3s ease; }
 .rg-modal h3 { font-family: var(--rg-font-headline); font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 8px 0; }
 .rg-modal p { font-size: 13px; color: var(--rg-text-secondary); margin: 0 0 20px 0; }
 .rg-modal .rg-upload-area { border: 2px dashed rgba(168,85,247,0.3); border-radius: var(--rg-radius-sm); padding: 32px 16px; text-align: center; cursor: pointer; transition: var(--rg-transition); margin-bottom: 16px; }

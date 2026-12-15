@@ -11,7 +11,7 @@
   --text: #dfe2eb;
   --text2: #a9b2c4;
   --text3: #6b7488;
-  --blue: #ff6f61;
+  --blue: #315B49;
   --blue-glow: rgba(255, 111, 97, 0.24);
   --blue-dim: rgba(255, 111, 97, 0.1);
   --fire: #ff5352;
@@ -45,7 +45,7 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -111,7 +111,7 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 22px;
   font-weight: 800;
   color: white;
@@ -142,7 +142,7 @@ body::before {
 }
 
 .echo-logo-text {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.5px;
@@ -188,13 +188,13 @@ body::before {
 }
 
 .landing-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: clamp(36px, 6vw, 58px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -1.5px;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, #eef2ff 0%, #94a3b8 100%);
+  background: linear-gradient(135deg, #eef2ff 0%, #68786F 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -264,7 +264,7 @@ body::before {
 }
 
 .role-name {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 6px;
@@ -306,7 +306,7 @@ body::before {
 }
 
 .header-logo {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 18px;
   font-weight: 800;
 }
@@ -376,7 +376,7 @@ body::before {
 }
 
 .step-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 6px;
@@ -403,7 +403,7 @@ body::before {
   border-radius: var(--r2);
   color: var(--text);
   font-size: 15px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   outline: none;
   transition: all 0.2s;
 }
@@ -524,7 +524,7 @@ body::before {
   border-radius: var(--r3);
   color: var(--text);
   font-size: 15px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   outline: none;
   transition: all 0.2s;
 }
@@ -550,7 +550,7 @@ body::before {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   letter-spacing: 0.2px;
 }
 
@@ -569,7 +569,7 @@ body::before {
   padding: 8px 16px;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
 }
 
 .btn-secondary:hover {
@@ -639,14 +639,14 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 20px;
   font-weight: 800;
   color: var(--blue);
 }
 
 .guest-detail-name {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 18px;
   font-weight: 700;
 }
@@ -746,7 +746,7 @@ body::before {
 }
 
 .status-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 16px;
   font-weight: 700;
 }
@@ -825,7 +825,7 @@ body::before {
   font-size: 13px;
   font-weight: 600;
   transition: all 0.2s;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   border: 1px solid;
   display: inline-flex;
   align-items: center;
@@ -1040,7 +1040,7 @@ body::before {
 }
 
 .admin-login-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 26px;
   font-weight: 800;
   text-align: center;
@@ -1119,7 +1119,7 @@ body::before {
   transition: all 0.25s;
   margin-bottom: 8px;
   text-align: left;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   position: relative;
   overflow: hidden;
 }
@@ -1226,7 +1226,7 @@ body::before {
 }
 
 .stat-mini-val {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 24px;
   font-weight: 800;
 }
@@ -1623,7 +1623,7 @@ body::before {
   color: var(--text2);
   cursor: pointer;
   font-size: 12px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Manrope', sans-serif;
   font-weight: 500;
   transition: all 0.2s;
 }
@@ -2020,7 +2020,7 @@ body::before {
 }
 
 .p-name {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 700;
   font-size: 15px;
   color: var(--text);
@@ -2613,7 +2613,7 @@ body::before {
 }
 
 .gdash-brand {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 17px;
   font-weight: 800;
 }
@@ -2687,17 +2687,17 @@ body::before {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #ff6f61, #ddb7ff);
+  background: linear-gradient(135deg, #315B49, #ddb7ff);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 800;
   font-size: 14px;
 }
 
 .admin-brand-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 17px;
   font-weight: 800;
 }
@@ -2754,7 +2754,7 @@ body::before {
 }
 
 .legend-sq.legend-route {
-  background: #ff6f61;
+  background: #315B49;
 }
 
 .legend-sq.legend-clear {
@@ -2823,7 +2823,7 @@ body::before {
    ========================================================= */
 
 :root {
-  --accent-strong: #ff6f61;
+  --accent-strong: #315B49;
   --accent-soft: #ff9b8f;
   --surface-dark: #0f1723;
   --surface-dark-2: #121e2e;
@@ -2957,7 +2957,7 @@ body::before {
 }
 
 .landing-metric-value {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 800;
   font-size: 23px;
 }

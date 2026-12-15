@@ -1,0 +1,56 @@
+/* ==========================================================================
+   RESQAI — ECOSYSTEM 2: ECOPLUS (ECHO+)
+   Hospitality Safety | Warm Mineral, Forest Green & Muted Brass
+   ========================================================================== */
+
+[data-ecosystem="ecoplus"] body,
+body[data-ecosystem="ecoplus"] {
+  background-color: var(--rq-canvas) !important;
+  color: var(--rq-text-primary) !important;
+  font-family: var(--rq-font-body) !important;
+}
+
+/* Override legacy coral-purple & cool-blue variables */
+[data-ecosystem="ecoplus"] {
+  --blue: #1D4E42 !important;
+  --accent: #1D4E42 !important;
+  --brass: #B08D57 !important;
+}
+
+/* Center Staff Login cleanly (fixes ISS-12 alignment) */
+[data-ecosystem="ecoplus"] #screen-staff-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 64px);
+  padding: 24px;
+}
+
+/* Solidify sticky status bar so it never bleeds over scrolled content */
+[data-ecosystem="ecoplus"] .status-bar,
+[data-ecosystem="ecoplus"] .admin-topbar,
+[data-ecosystem="ecoplus"] header {
+  background-color: var(--rq-surface) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--rq-border) !important;
+  color: var(--rq-text-primary) !important;
+}
+
+/* Cards & Panels */
+[data-ecosystem="ecoplus"] .card,
+[data-ecosystem="ecoplus"] .panel,
+[data-ecosystem="ecoplus"] .role-card {
+  background-color: var(--rq-surface) !important;
+  border: 1px solid var(--rq-border) !important;
+  border-radius: var(--rq-radius-card) !important;
+  box-shadow: var(--rq-shadow-xs) !important;
+  color: var(--rq-text-primary) !important;
+}
+
+/* Primary Buttons */
+[data-ecosystem="ecoplus"] .btn-primary,
+[data-ecosystem="ecoplus"] button.primary {
+  background: var(--eco-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--rq-radius-control) !important;
+}

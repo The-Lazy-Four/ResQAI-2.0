@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html data-ecosystem="crisis" class="dark" lang="en">
 
 <head>
   <meta charset="utf-8" />
@@ -30,12 +30,12 @@
     }
 
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0a0e14;
+      font-family: 'Manrope', sans-serif;
+      background-color: #121917;
     }
 
     .font-headline {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', sans-serif;
     }
 
     @keyframes fadeIn {
@@ -70,18 +70,24 @@
             "secondary": "#a6e6ff", "tertiary": "#ddb7ff", "outline-variant": "#5b403e",
             "on-error-container": "#ffdad6", "on-tertiary-container": "#400071", "surface-tint": "#ffb3ae",
             "secondary-container": "#14d1ff", "on-tertiary-fixed": "#2c0051", "surface-bright": "#353940",
-            "on-primary": "#68000b", "surface-container-low": "#181c22", "inverse-primary": "#ba1724",
+            "on-primary": "#68000b", "surface-container-low": "#1D2823", "inverse-primary": "#ba1724",
             "on-secondary": "#003543", "secondary-fixed": "#b7eaff", "on-primary-fixed-variant": "#930014",
             "surface-container": "#1c2026", "on-tertiary-fixed-variant": "#6900b3", "on-surface": "#dfe2eb",
             "tertiary-fixed": "#f0dbff", "inverse-surface": "#dfe2eb", "on-surface-variant": "#e4beba",
-            "primary-container": "#ff5352", "on-secondary-container": "#00566b", "on-secondary-fixed": "#001f28"
+            "primary-container": "#E65B3D", "on-secondary-container": "#00566b", "on-secondary-fixed": "#001f28"
           },
           borderRadius: { DEFAULT: "1rem", lg: "2rem", xl: "3rem", full: "9999px" },
-          fontFamily: { headline: ["Space Grotesk"], body: ["Inter"], label: ["Space Grotesk"] }
+          fontFamily: { headline: ["Bricolage Grotesque"], body: ["Inter"], label: ["Bricolage Grotesque"] }
         }
       }
     }
   </script>
+
+    <link rel="stylesheet" href="/css/resqai-design-tokens.css" />
+    <link rel="stylesheet" href="/css/resqai-components.css" />
+    <link rel="stylesheet" href="/css/resqai-motion.css" />
+    <link rel="stylesheet" href="/css/resqai-crisis.css" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body class="bg-background text-on-background selection:bg-primary/30 mobile-crisis-portal cool-ui">
@@ -91,7 +97,7 @@
 
   <!-- SIDE NAV BAR -->
   <aside id="sidebar"
-    class="fixed left-0 top-0 h-screen flex flex-col z-40 bg-[#0a0e14]/95 backdrop-blur-2xl border-r border-white/5 w-72 shadow-[20px_0_60px_rgba(0,0,0,0.5)] transform -translate-x-full transition-transform duration-300 md:translate-x-0">
+    class="fixed left-0 top-0 h-screen flex flex-col z-40 bg-[#121917]/95 backdrop-blur-2xl border-r border-white/5 w-72 shadow-[20px_0_60px_rgba(0,0,0,0.5)] transform -translate-x-full transition-transform duration-300 md:translate-x-0">
     <div class="px-8 py-10">
       <a href="/pages/module-selection.html">
         <h1 class="text-xl font-black text-rose-500 font-headline uppercase tracking-widest">ResQAI</h1>
@@ -337,7 +343,7 @@
     border-radius: 10px;
     background: rgba(16, 20, 26, 0.74);
     color: #dfe2eb;
-    font: 700 10px/1 "Space Grotesk", sans-serif;
+    font: 700 10px/1 "Bricolage Grotesque", sans-serif;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     backdrop-filter: blur(8px);
@@ -572,7 +578,7 @@
               src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjjqoCaybHmk0eF3qsJG4NTkCbNpLApWZ6bZCh4x55Hnpuyif9KKnbo84ALRQcDKoRKniu7SXSF8bEq7Q5oS_gkgK-DDEIj6DDoLWhtDSGR2DGHfRKEfUAS7PnqPJbf1jeAbn_4yVk4jZo8FFgQ9RugvmRgYb1sqK9a13J1omyJAKMQsicCaXOHF6ZYAy5ThSgf4pIC4raUhRXe_6zkrw64_vobgguSSfPaeLWiAlZ9WTTPiBBC4grIdGFrIQa3d1iL2mfn1iVbF0"
               alt="Map" class="w-full h-full object-cover opacity-60" />
             <div
-              class="absolute top-8 left-12 w-3 h-3 bg-rose-500 rounded-full animate-pulse shadow-[0_0_10px_#ff5352]">
+              class="absolute top-8 left-12 w-3 h-3 bg-rose-500 rounded-full animate-pulse shadow-[0_0_10px_#E65B3D]">
             </div>
             <div
               class="absolute top-16 right-16 w-3 h-3 bg-cyan-400 rounded-full animate-pulse shadow-[0_0_10px_#00d4ff]">
@@ -1273,9 +1279,9 @@
           <div id="map-location-status" class="map-fallback-label" style="left: 6%; top: 6%; color: #a6e6ff;">Locating...</div>
           <div class="map-fallback-pin" style="left: 18%; top: 78%; color: #14d1ff; background: #14d1ff;"></div>
           <div class="map-fallback-pin" style="left: 90%; top: 21%; color: #a6e6ff; background: #a6e6ff;"></div>
-          <div class="map-fallback-pin" style="left: 31%; top: 49%; color: #ff5352; background: #ff5352;"></div>
-          <div class="map-fallback-pin" style="left: 48%; top: 53%; color: #ff5352; background: #ff5352;"></div>
-          <div class="map-fallback-pin" style="left: 62%; top: 41%; color: #ff5352; background: #ff5352;"></div>
+          <div class="map-fallback-pin" style="left: 31%; top: 49%; color: #E65B3D; background: #E65B3D;"></div>
+          <div class="map-fallback-pin" style="left: 48%; top: 53%; color: #E65B3D; background: #E65B3D;"></div>
+          <div class="map-fallback-pin" style="left: 62%; top: 41%; color: #E65B3D; background: #E65B3D;"></div>
         `;
       }
 
@@ -1299,7 +1305,7 @@
       const tileProviders = [
         {
           name: 'Carto Voyager',
-          url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          url: '',
           options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true }
         },
         {
@@ -1309,7 +1315,7 @@
         },
         {
           name: 'Carto Dark Matter',
-          url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+          url: '',
           options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true }
         },
         {
@@ -1345,7 +1351,7 @@
 
       const unitIcon = L.divIcon({
         className: '',
-        html: '<div style="width:16px;height:16px;border-radius:999px;background:#ff5352;border:2px solid rgba(255,255,255,0.9);box-shadow:0 0 18px rgba(255,83,82,0.9);"></div>',
+        html: '<div style="width:16px;height:16px;border-radius:999px;background:#E65B3D;border:2px solid rgba(255,255,255,0.9);box-shadow:0 0 18px rgba(255,83,82,0.9);"></div>',
         iconSize: [16, 16],
         iconAnchor: [8, 8],
       });
@@ -1427,8 +1433,8 @@
             const coords = [alert.lat, alert.lng];
             hazardLayers.push(L.circle(coords, {
               radius: getHazardRadius(alert),
-              color: '#ff5352',
-              fillColor: '#ff5352',
+              color: '#E65B3D',
+              fillColor: '#E65B3D',
               fillOpacity: 0.16,
               opacity: 0.64,
               weight: 2,
@@ -1669,9 +1675,9 @@
       }).setView(fallbackUser, 14);
 
       const providers = [
-        { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true } },
+        { url: '', options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true } },
         { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', options: { maxZoom: 19, crossOrigin: true } },
-        { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true } }
+        { url: '', options: { subdomains: 'abcd', maxZoom: 20, crossOrigin: true } }
       ];
       let providerIndex = 0;
       let tiles = null;
@@ -1704,7 +1710,7 @@
         iconAnchor: [7, 7],
       });
 
-      const unitStyles = ['#ff5352', '#facc15', '#22c55e', '#14d1ff', '#b76dff', '#fb923c'];
+      const unitStyles = ['#E65B3D', '#facc15', '#22c55e', '#14d1ff', '#b76dff', '#fb923c'];
       const offsets = [
         [-0.0048, -0.0056],
         [0.0062, 0.0049],

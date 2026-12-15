@@ -1,0 +1,68 @@
+/* ==========================================================================
+   RESQAI — GLOBAL PAGES & MODULE SELECTION OVERRIDES
+   Fixes ISS-08 (Module Selection card overflow on mobile) & unifies theme
+   ========================================================================== */
+
+body.dark,
+body {
+  background-color: var(--rq-canvas) !important;
+  color: var(--rq-text-primary) !important;
+  font-family: var(--rq-font-body) !important;
+  overflow-x: hidden;
+}
+
+/* Neutralize legacy glassmorphism & ambient orbs */
+.glass-card {
+  background: var(--rq-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--rq-border) !important;
+  box-shadow: var(--rq-shadow-sm) !important;
+  border-radius: var(--rq-radius-card) !important;
+  color: var(--rq-text-primary) !important;
+}
+
+.ambient-orb,
+.hero-gradient,
+.wireframe-bg {
+  background-image: none !important;
+}
+
+/* Fix ISS-08: Responsive grid stacking on mobile (375px / 390px) */
+@media (max-width: 900px) {
+  .grid.grid-cols-3,
+  .grid.md\:grid-cols-3,
+  .grid.lg\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Ensure touch targets >= 44px on global pages */
+a, button {
+  min-height: 44px;
+}
+
+/* High-contrast text overrides for legacy dark-mode Tailwind classes */
+.text-white,
+.text-on-surface,
+.text-slate-100,
+.text-slate-200 {
+  color: var(--rq-text-primary) !important;
+}
+
+.text-slate-400,
+.text-on-surface-variant,
+.text-gray-400 {
+  color: var(--rq-text-secondary) !important;
+}
+
+header, nav {
+  background-color: rgba(243, 242, 237, 0.94) !important;
+  border-bottom: 1px solid var(--rq-border) !important;
+}
+
+footer {
+  background-color: var(--rq-surface) !important;
+  border-top: 1px solid var(--rq-border) !important;
+  color: var(--rq-text-secondary) !important;
+}

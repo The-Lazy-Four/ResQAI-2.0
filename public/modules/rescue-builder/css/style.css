@@ -11,7 +11,7 @@
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background: #0a0a0a;
-    color: #ffffff;
+    color: #1B2745;
     overflow-x: hidden;
 }
 
@@ -113,7 +113,7 @@ body {
 .rescue-logo {
     font-size: 24px;
     font-weight: 800;
-    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(135deg, #4057B8 0%, #f97316 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -294,7 +294,7 @@ body {
 
 .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(90deg, #4057B8 0%, #f97316 100%);
     transition: width 0.3s ease;
     border-radius: 2px;
 }
@@ -306,7 +306,7 @@ body {
 }
 
 .step-active {
-    color: #dc2626;
+    color: #4057B8;
     font-weight: 700;
 }
 
@@ -377,7 +377,7 @@ body {
 
 option {
     background-color: #1a1a2e;
-    color: #ffffff;
+    color: #1B2745;
 }
 
 /* =====================================================
@@ -405,7 +405,7 @@ option {
 
 .tab-btn.active {
     color: #fff;
-    border-bottom-color: #dc2626;
+    border-bottom-color: #4057B8;
 }
 
 .tab-content {
@@ -615,7 +615,7 @@ option {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(135deg, #4057B8 0%, #f97316 100%);
     color: #fff;
     width: 100%;
 }
@@ -639,7 +639,7 @@ option {
 .btn-text {
     background: none;
     border: none;
-    color: #dc2626;
+    color: #4057B8;
     padding: 8px 16px;
     font-size: 14px;
     font-weight: 600;
@@ -661,11 +661,11 @@ option {
    ===================================================== */
 
 #screen-ai-build {
-    background: #0a0e14;
+    background: #E7EAF3;
     background-image: 
         radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
         radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.1) 0%, transparent 40%);
-    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
     align-items: center;
     justify-content: center;
 }
@@ -709,7 +709,7 @@ option {
 }
 
 .build-header p {
-    color: #94a3b8;
+    color: #63718C;
     font-size: 16px;
     font-weight: 500;
 }
@@ -744,7 +744,7 @@ option {
     font-size: 32px;
     font-weight: 800;
     margin-bottom: 12px;
-    color: #ffffff;
+    color: #1B2745;
     letter-spacing: -0.5px;
 }
 
@@ -808,12 +808,12 @@ option {
 
 .stage-text {
     font-size: 16px;
-    color: #94a3b8;
+    color: #63718C;
     font-weight: 500;
 }
 
 .stage.active .stage-text {
-    color: #ffffff;
+    color: #1B2745;
 }
 
 .build-progress-bar {
@@ -958,7 +958,7 @@ option {
 .admin-logo {
     font-size: 24px;
     font-weight: 800;
-    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(135deg, #4057B8 0%, #f97316 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -1091,7 +1091,7 @@ option {
 }
 
 .staff-role-admin {
-    color: #dc2626;
+    color: #4057B8;
     font-size: 12px;
     margin-top: 4px;
 }
@@ -1234,7 +1234,7 @@ option {
 
 .alert-item {
     background: rgba(220, 38, 38, 0.1);
-    border-left: 3px solid #dc2626;
+    border-left: 3px solid #4057B8;
     padding: 16px;
     border-radius: 8px;
     font-size: 14px;
@@ -1254,7 +1254,7 @@ option {
     height: 120px;
     border-radius: 50%;
     font-size: 32px;
-    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(135deg, #4057B8 0%, #f97316 100%);
     box-shadow: 0 0 30px rgba(220, 38, 38, 0.4);
     animation: pulse-sos 2s infinite;
 }
@@ -1448,7 +1448,7 @@ option {
 }
 
 .btn-small.btn-primary {
-    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    background: linear-gradient(135deg, #4057B8 0%, #f97316 100%);
     color: #fff;
     width: 100%;
 }

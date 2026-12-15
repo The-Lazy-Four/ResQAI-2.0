@@ -16,9 +16,9 @@
    ═══════════════════════════════════════════════════════════ */
 :root {
   /* Richer background depth */
-  --bg:  #080b11;
-  --bg2: #0d1119;
-  --bg3: #131926;
+  --bg:  #E4E5D9;
+  --bg2: #F1F1E9;
+  --bg3: #D5D9CC;
 
   /* Glass layers — more contrast */
   --glass:  rgba(255,255,255,0.035);
@@ -27,7 +27,7 @@
   --border2:rgba(255,255,255,0.13);
 
   /* Brand accent — warmer coral → electric gradient */
-  --blue:      #ff6f61;
+  --blue:      #315B49;
   --blue-glow: rgba(255,111,97,0.28);
   --blue-dim:  rgba(255,111,97,0.11);
 
@@ -44,7 +44,7 @@
   --quake-glow:  rgba(255,194,0,0.26);
   --quake-dim:   rgba(255,194,0,0.09);
 
-  --purple:      #c084fc;
+  --purple:      #C3A15C;
   --purple-glow: rgba(192,132,252,0.26);
   --purple-dim:  rgba(192,132,252,0.10);
 
@@ -66,7 +66,7 @@ body {
   background:
     radial-gradient(ellipse 120% 60% at 70% -10%, rgba(255,69,69,0.055) 0%, transparent 55%),
     radial-gradient(ellipse 80% 50% at 10% 90%,  rgba(192,132,252,0.04) 0%, transparent 60%),
-    #080b11;
+    #E4E5D9;
 }
 
 body::before {
@@ -95,7 +95,7 @@ body::before {
 }
 
 .echo-logo-mark {
-  background: linear-gradient(135deg, #ff6f61 0%, #c084fc 100%);
+  background: linear-gradient(135deg, #315B49 0%, #C3A15C 100%);
   box-shadow:
     0 0 0 1px rgba(255,111,97,0.25),
     0 8px 32px rgba(255,111,97,0.25),
@@ -250,7 +250,7 @@ body::before {
 .sos-btn.sec {
   background: rgba(192,132,252,0.08) !important;
   border-color: rgba(192,132,252,0.30) !important;
-  color: #c084fc !important;
+  color: #C3A15C !important;
 }
 .sos-btn.sec:hover {
   background: rgba(192,132,252,0.16) !important;
@@ -294,7 +294,7 @@ body::before {
    8. BUTTONS — primary + secondary
    ═══════════════════════════════════════════════════════════ */
 .btn-primary {
-  background: linear-gradient(135deg, #ff6f61 0%, #e0587c 50%, #c084fc 100%) !important;
+  background: linear-gradient(135deg, #315B49 0%, #e0587c 50%, #C3A15C 100%) !important;
   box-shadow: 0 4px 24px rgba(255,111,97,0.32), inset 0 1px 0 rgba(255,255,255,0.12);
   border-radius: 12px !important;
   font-weight: 700 !important;
@@ -394,7 +394,7 @@ body::before {
    ═══════════════════════════════════════════════════════════ */
 #guest-room-alert-popup > div {
   border-radius: 24px !important;
-  background: linear-gradient(160deg, #0d1119 0%, #080b11 100%) !important;
+  background: linear-gradient(160deg, #F1F1E9 0%, #E4E5D9 100%) !important;
 }
 
 /* ════════════════════════════════════════════════════════════
