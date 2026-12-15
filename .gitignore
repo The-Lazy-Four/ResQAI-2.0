@@ -30,6 +30,7 @@ Thumbs.db
 dist/
 build/
 .next/
+*.apk
 
 # Misc
 .cache/
@@ -41,6 +42,8 @@ tmp/
 
 # Large Media Data Output
 public/frames/
+private-models/*.pt
+!private-models/.gitkeep
 
 
 
